@@ -58,6 +58,7 @@ class SupplyPoint(models.Model):
     )
     code = fields.Char(
         string="CUPS",
+        tracking=True,
         help="Universal Supply Point Code (CUPS) - unique identifier for the supply point",
     )
 
@@ -66,12 +67,14 @@ class SupplyPoint(models.Model):
         "res.partner",
         string="Owner",
         required=True,
+        tracking=True,
         help="Partner with the legal obligation of the supply point",
     )
     partner_id = fields.Many2one(
         "res.partner",
         string="Cooperator",
         required=True,
+        tracking=True,
         help="Cooperator subscribed to the self-consumption project",
     )
     partner_differs_from_owner = fields.Boolean(
@@ -86,31 +89,37 @@ class SupplyPoint(models.Model):
         "res.company",
         default=lambda self: self.env.company,
         readonly=True,
+        tracking=True,
         help="Company that owns this supply point record",
     )
     reseller_id = fields.Many2one(
         "energy_project.reseller",
         string="Reseller",
         domain=[("state", "!=", "Baja")],
+        tracking=True,
         help="Energy reseller associated with this supply point",
     )
     supplier_id = fields.Many2one(
         "energy_project.supplier",
         string="Supplier",
+        tracking=True,
         help="Energy supplier for this supply point",
     )
 
     # Address fields
-    street = fields.Char(required=True, help="Primary address line")
-    street2 = fields.Char(help="Secondary address line")
-    zip = fields.Char(change_default=True, required=True, help="Postal code")
-    city = fields.Char(required=True, help="City name")
+    street = fields.Char(required=True, tracking=True, help="Primary address line")
+    street2 = fields.Char(tracking=True, help="Secondary address line")
+    zip = fields.Char(
+        change_default=True, required=True, tracking=True, help="Postal code"
+    )
+    city = fields.Char(required=True, tracking=True, help="City name")
     state_id = fields.Many2one(
         "res.country.state",
         string="State",
         ondelete="restrict",
         domain="[('country_id', '=?', country_id)]",
         required=True,
+        tracking=True,
         help="State or province",
     )
     country_id = fields.Many2one(
@@ -118,27 +127,32 @@ class SupplyPoint(models.Model):
         string="Country",
         ondelete="restrict",
         required=True,
+        tracking=True,
         help="Country where the supply point is located",
     )
 
     # Technical and administrative fields
     cadastral_reference = fields.Char(
         string="Cadastral reference",
+        tracking=True,
         help="Official cadastral reference for the property",
     )
     contracted_power = fields.Float(
         string="Maximum contracted power",
         digits=(10, 6),
+        tracking=True,
         help="Maximum contracted power in kW",
     )
     tariff = fields.Selection(
         ACCESS_TARIFF_VALUES,
         string="Access tariff",
+        tracking=True,
         help="Electricity access tariff applied to this supply point",
     )
     used_in_selfconsumption = fields.Selection(
         USED_IN_SELFCONSUMPTION_VALUES,
         string="Used in selfconsumption",
+        tracking=True,
         help="Indicates if this supply point is used in self-consumption",
     )
 
@@ -158,6 +172,7 @@ class SupplyPoint(models.Model):
     )
     active = fields.Boolean(
         default=True,
+        tracking=True,
         help="If unchecked, this supply point will be hidden from most views",
     )
 
@@ -357,6 +372,61 @@ class SupplyPoint(models.Model):
         """Toggle active state of the supply point"""
         for record in self:
             record.active = not record.active
+
+    _CREATION_FIELDS = (
+        "code",
+        "partner_id",
+        "owner_id",
+        "street",
+        "street2",
+        "zip",
+        "city",
+        "state_id",
+        "country_id",
+        "cadastral_reference",
+        "contracted_power",
+        "tariff",
+        "used_in_selfconsumption",
+        "reseller_id",
+        "supplier_id",
+        "company_id",
+        "active",
+    )
+
+    @api.model_create_multi
+    def create(self, vals_list):
+        """Create the supply point and log every received value.
+
+        Field tracking stays off for this write. Later changes are tracked
+        on their own, without a second list at creation time.
+        """
+        records = super(
+            SupplyPoint,
+            self.with_context(mail_notrack=True, mail_create_nolog=True),
+        ).create(vals_list)
+        records._post_creation_values()
+        return records
+
+    def _post_creation_values(self):
+        author = self.env.user.partner_id
+        for supply_point in self:
+            supply_point.sudo().message_post(
+                body=supply_point._creation_values_message(),
+                author_id=author.id,
+                subtype_xmlid="mail.mt_note",
+            )
+
+    def _creation_values_message(self):
+        self.ensure_one()
+        lines = [
+            Markup("<li>%s: %s</li>")
+            % (self._fields[field_name].string, self._display_field_value(field_name))
+            for field_name in self._CREATION_FIELDS
+        ]
+        return Markup("<p>%s</p><ul>%s</ul>") % (
+            _("Values received when the supply point was created:"),
+            Markup("").join(lines),
+        )
 
     _INSCRIPTION_ARRIVAL_FIELDS = (
         "partner_id",
