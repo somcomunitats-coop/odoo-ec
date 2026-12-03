@@ -6735,3 +6735,17 @@ msgstr ""
 #, python-format
 msgid "Actual participation: %s"
 msgstr ""
+
+#. module: energy_selfconsumption
+#. odoo-python
+#: code:addons/energy_selfconsumption/models/create_inscription.py:0
+#, python-format
+msgid "This CUPS is already linked to another member person or entity of the Community for this project. Please contact the Community administrators to manage it (%(email)s)."
+msgstr ""
+
+#. module: energy_selfconsumption
+#. odoo-python
+#: code:addons/energy_selfconsumption/models/inscription.py:0
+#, python-format
+msgid "CUPS '{cups}' already has an inscription in project '{project}'"
+msgstr ""

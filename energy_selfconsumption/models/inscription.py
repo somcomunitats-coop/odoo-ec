@@ -166,32 +166,36 @@ class Inscription(models.Model):
             self.state = INSCRIPTION_STATE_CHANGE
 
     # Validation constraints
-    @api.constrains("project_id", "partner_id", "supply_point_id")
-    def _check_unique_partner_supply_point(self):
-        """
-        Ensure unique combination of partner and supply point per project
+    @api.constrains("selfconsumption_project_id", "supply_point_id")
+    def _check_unique_inscription_per_cups(self):
+        """Allow one inscription per project and CUPS, whichever the cooperator.
 
-        Raises:
-            ValidationError: If partner is already registered with the same supply point
+        One cooperator may register several CUPS. Two cooperators may not
+        share the same CUPS in the same project, including cancelled rows.
+        A cancelled row is reused instead of inserting another one.
         """
         for record in self:
+            if not record.selfconsumption_project_id or not record.supply_point_id:
+                continue
             existing_inscription = self.search(
                 [
                     ("id", "!=", record.id),
-                    ("project_id", "=", record.project_id.id),
-                    ("partner_id", "=", record.partner_id.id),
+                    (
+                        "selfconsumption_project_id",
+                        "=",
+                        record.selfconsumption_project_id.id,
+                    ),
                     ("supply_point_id", "=", record.supply_point_id.id),
-                ]
+                ],
+                limit=1,
             )
-
             if existing_inscription:
                 raise ValidationError(
                     _(
-                        "Partner '{partner}' is already registered in project '{project}' with supply point '{cups}'"
+                        "CUPS '{cups}' already has an inscription in project '{project}'"
                     ).format(
-                        partner=record.partner_id.name,
-                        project=record.project_id.name,
                         cups=record.supply_point_id.code or record.supply_point_id.name,
+                        project=record.selfconsumption_project_id.display_name,
                     )
                 )
 
