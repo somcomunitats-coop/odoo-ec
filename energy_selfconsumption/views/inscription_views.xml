@@ -123,6 +123,7 @@ Main functionalities:
                                 <field name="acc_number" string="IBAN" />
                                 <field
                                     name="mandate_id"
+                                    readonly="1"
                                     domain="[('id', 'in', mandate_filtered_ids)]"
                                     context="{'default_partner_id': partner_id}"
                                 />
