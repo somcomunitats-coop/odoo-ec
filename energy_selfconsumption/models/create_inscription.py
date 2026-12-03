@@ -458,13 +458,12 @@ class CreateInscription(models.AbstractModel):
             return True, _(
                 "Partner with VAT {vat} is already registered in project {code}"
             ).format(vat=partner.vat, code=project.code)
-        reuse_inscription = self.env[
-            "energy_selfconsumption.inscription_selfconsumption"
-        ]
-        if partner:
-            reuse_inscription = self._cancelled_same_partner_inscription(
-                project, partner, cups
-            )
+        different_cooperator = self._different_cooperator_message(
+            project, partner, cups
+        )
+        if different_cooperator:
+            return True, different_cooperator
+        reuse_inscription = self._latest_cancelled_inscription(project, cups)
 
         # Writes stay inside a savepoint. Returning an error from a nested
         # try/except would otherwise commit the supply point and the parent
@@ -760,10 +759,38 @@ class CreateInscription(models.AbstractModel):
         )[:1]
 
     def _partner_cups_inscriptions(self, project, partner, code):
-        return project.inscription_ids.filtered(
+        return self._project_cups_inscriptions(project, code).filtered(
             lambda inscription: inscription.partner_id == partner
-            and inscription.code == code
         )
+
+    def _project_cups_inscriptions(self, project, code):
+        return project.inscription_ids.filtered(
+            lambda inscription: inscription.code == code
+        )
+
+    def _latest_cancelled_inscription(self, project, code):
+        """Most recent cancelled inscription for this project and CUPS."""
+        cancelled = self._project_cups_inscriptions(project, code).filtered(
+            lambda inscription: inscription.state == INSCRIPTION_STATE_CANCELLED
+        )
+        return cancelled.sorted(
+            key=lambda inscription: (inscription.create_date, inscription.id),
+            reverse=True,
+        )[:1]
+
+    def _different_cooperator_message(self, project, partner, code):
+        """Reject a CUPS that still belongs to another cooperator."""
+        blocking = self._project_cups_inscriptions(project, code).filtered(
+            lambda inscription: inscription.state != INSCRIPTION_STATE_CANCELLED
+            and inscription.partner_id != partner
+        )
+        if not blocking:
+            return False
+        return _(
+            "This CUPS is already linked to another member person or entity of "
+            "the Community for this project. Please contact the Community "
+            "administrators to manage it (%(email)s)."
+        ) % {"email": project.company_id.email or ""}
 
     def _get_participation(self, values, project):
         """Seeks participation in the project."""

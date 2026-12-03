@@ -158,3 +158,27 @@ class TestCreateInscriptionCups(TransactionCase):
                 or "inactiva" in (message.body or "")
             )
         )
+
+    def test_another_cooperator_is_rejected_until_the_inscription_is_cancelled(self):
+        inscription = self._demo_inscription()
+        if not inscription:
+            self.skipTest("No inscription is available")
+        other = self.env["res.partner"].search(
+            [("id", "!=", inscription.partner_id.id)], limit=1
+        )
+        if not other:
+            self.skipTest("No second partner is available")
+        project = inscription.selfconsumption_project_id
+        code = inscription.code
+        inscription.write({"state": "inactive"})
+        message = self.service._different_cooperator_message(project, other, code)
+        self.assertTrue(message)
+        self.assertIn(project.company_id.email or "", message)
+
+        inscription.write({"state": "cancelled"})
+        self.assertFalse(
+            self.service._different_cooperator_message(project, other, code)
+        )
+        self.assertEqual(
+            self.service._latest_cancelled_inscription(project, code), inscription
+        )

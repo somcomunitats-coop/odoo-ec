@@ -6896,3 +6896,17 @@ msgstr "Participació acordada: %s"
 #, python-format
 msgid "Actual participation: %s"
 msgstr "Participació real: %s"
+
+#. module: energy_selfconsumption
+#. odoo-python
+#: code:addons/energy_selfconsumption/models/create_inscription.py:0
+#, python-format
+msgid "This CUPS is already linked to another member person or entity of the Community for this project. Please contact the Community administrators to manage it (%(email)s)."
+msgstr "Aquest CUPS ja consta com a vinculat a una altra persona/entitat sòcia de la Comunitat per a aquest projecte. Si us plau contacta amb les persones administradores de la Comunitat per gestionar-ho (%(email)s)."
+
+#. module: energy_selfconsumption
+#. odoo-python
+#: code:addons/energy_selfconsumption/models/inscription.py:0
+#, python-format
+msgid "CUPS '{cups}' already has an inscription in project '{project}'"
+msgstr "El CUPS '{cups}' ja té una inscripció al projecte '{project}'"
