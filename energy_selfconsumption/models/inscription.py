@@ -473,7 +473,7 @@ class Inscription(models.Model):
         return value
 
     def action_change_iban(self):
-        """Open the project IBAN wizard for this inscription's project."""
+        """Open the IBAN wizard with only this inscription."""
         self.ensure_one()
         action = self.env["ir.actions.act_window"]._for_xml_id(
             "energy_selfconsumption.button_action_set_iban_inscriptions"
@@ -483,6 +483,7 @@ class Inscription(models.Model):
             "active_id": project.id,
             "active_ids": [project.id],
             "active_model": "energy_selfconsumption.selfconsumption",
+            "iban_inscription_ids": self.ids,
         }
         return action
 
