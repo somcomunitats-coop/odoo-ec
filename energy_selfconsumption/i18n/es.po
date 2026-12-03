@@ -6936,6 +6936,13 @@ msgstr "A fecha %(date)s, ha llegado esta nueva inscripción %(inscription)s y h
 
 #. module: energy_selfconsumption
 #. odoo-python
+#: code:addons/energy_selfconsumption/models/supply_point.py:0
+#, python-format
+msgid "Values received when the supply point was created:"
+msgstr "Valores recibidos en la creación del punto de suministro:"
+
+#. module: energy_selfconsumption
+#. odoo-python
 #: code:addons/energy_selfconsumption/models/inscription.py:0
 #, python-format
 msgid "This inscription was set back to inactive from a new registration, with the following values:"
