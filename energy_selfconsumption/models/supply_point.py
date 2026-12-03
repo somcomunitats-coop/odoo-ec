@@ -1,3 +1,4 @@
+from markupsafe import Markup
 from stdnum.es import cups, referenciacatastral
 from stdnum.eu import vat
 from stdnum.exceptions import *
@@ -356,6 +357,107 @@ class SupplyPoint(models.Model):
         """Toggle active state of the supply point"""
         for record in self:
             record.active = not record.active
+
+    _INSCRIPTION_ARRIVAL_FIELDS = (
+        "partner_id",
+        "owner_id",
+        "street",
+        "city",
+        "zip",
+        "state_id",
+        "country_id",
+        "cadastral_reference",
+        "contracted_power",
+        "tariff",
+        "used_in_selfconsumption",
+    )
+
+    def post_inscription_arrival(self, inscription, previous_partner, previous_owner):
+        """Log that a new registration updated this supply point."""
+        author = self.env.user.partner_id
+        for supply_point in self:
+            supply_point.sudo().message_post(
+                body=supply_point._inscription_arrival_message(
+                    inscription, previous_partner, previous_owner
+                ),
+                author_id=author.id,
+                subtype_xmlid="mail.mt_note",
+            )
+
+    def _inscription_arrival_message(
+        self, inscription, previous_partner, previous_owner
+    ):
+        """HTML note with the values received and any cooperator or owner change."""
+        self.ensure_one()
+        title = "[{}] {}".format(inscription.id, inscription.display_name)
+        parts = [
+            Markup("<p>%s</p>")
+            % (
+                Markup(
+                    _(
+                        "On %(date)s, this new inscription %(inscription)s arrived "
+                        "and generated these changes on this supply point:"
+                    )
+                )
+                % {
+                    "date": fields.Date.to_string(fields.Date.context_today(self)),
+                    "inscription": inscription._get_html_link(title=title),
+                }
+            ),
+            Markup("<ul>%s</ul>") % self._inscription_arrival_lines(),
+        ]
+        if previous_partner and previous_partner != self.partner_id:
+            parts.append(
+                Markup("<p>%s</p>")
+                % self._partner_change_sentence(
+                    "COOPERATOR CHANGE: User %(user)s has changed the existing "
+                    "cooperator %(old)s for this new one %(new)s",
+                    previous_partner,
+                    self.partner_id,
+                )
+            )
+        if previous_owner and previous_owner != self.owner_id:
+            parts.append(
+                Markup("<p>%s</p>")
+                % self._partner_change_sentence(
+                    "OWNER CHANGE: User %(user)s has changed the existing owner "
+                    "%(old)s for this new one %(new)s",
+                    previous_owner,
+                    self.owner_id,
+                )
+            )
+        return Markup("").join(parts)
+
+    def _inscription_arrival_lines(self):
+        lines = [
+            Markup("<li>%s: %s</li>")
+            % (self._fields[field_name].string, self._display_field_value(field_name))
+            for field_name in self._INSCRIPTION_ARRIVAL_FIELDS
+        ]
+        return Markup("").join(lines)
+
+    def _display_field_value(self, field_name):
+        field = self._fields[field_name]
+        value = self[field_name]
+        if field.type == "many2one":
+            return value.display_name or "-"
+        if field.type == "selection":
+            selection = dict(field._description_selection(self.env))
+            return selection.get(value) or "-"
+        if value is False or value is None or value == "":
+            return "-"
+        return value
+
+    def _partner_change_sentence(self, message, previous_partner, new_partner):
+        return Markup(_(message)) % {
+            "user": self.env.user.name,
+            "old": self._partner_chatter_link(previous_partner),
+            "new": self._partner_chatter_link(new_partner),
+        }
+
+    def _partner_chatter_link(self, partner):
+        title = "[{}] {}".format(partner.id, partner.display_name)
+        return partner._get_html_link(title=title)
 
     def action_open_modify_wizard(self):
         """Open the wizard that changes the cooperator or the owner."""

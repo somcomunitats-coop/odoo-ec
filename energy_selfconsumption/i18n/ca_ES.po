@@ -6779,7 +6779,7 @@ msgstr "CANVI DE SÒCIA: L'usuari %(user)s ha canviat la sòcia preexistent %(ol
 #: code:addons/energy_selfconsumption/wizards/supply_point_modify_wizard.py:0
 #, python-format
 msgid "OWNER CHANGE: User %(user)s has changed the existing owner %(old)s for this new one %(new)s"
-msgstr "CANVI DE SÒCIA: L'usuari %(user)s ha canviat la titular preexistent %(old)s per aquesta nova %(new)s"
+msgstr "CANVI DE TITULAR: L'usuari %(user)s ha canviat la titular preexistent %(old)s per aquesta nova %(new)s"
 
 #. module: energy_selfconsumption
 #. odoo-python
@@ -6868,3 +6868,31 @@ msgstr "Consum elèctric anual: %s kWh"
 #, python-format
 msgid "IBAN: %s"
 msgstr "IBAN: %s"
+
+#. module: energy_selfconsumption
+#. odoo-python
+#: code:addons/energy_selfconsumption/models/supply_point.py:0
+#, python-format
+msgid "On %(date)s, this new inscription %(inscription)s arrived and generated these changes on this supply point:"
+msgstr "A data %(date)s, ha arribat aquesta nova inscripció %(inscription)s i ha generat aquests canvis en aquest punt de subministrament:"
+
+#. module: energy_selfconsumption
+#. odoo-python
+#: code:addons/energy_selfconsumption/models/inscription.py:0
+#, python-format
+msgid "This inscription was set back to inactive from a new registration, with the following values:"
+msgstr "Aquesta inscripció ha tornat a inactiva a partir d'un nou registre, amb els valors següents:"
+
+#. module: energy_selfconsumption
+#. odoo-python
+#: code:addons/energy_selfconsumption/models/inscription.py:0
+#, python-format
+msgid "Agreed participation: %s"
+msgstr "Participació acordada: %s"
+
+#. module: energy_selfconsumption
+#. odoo-python
+#: code:addons/energy_selfconsumption/models/inscription.py:0
+#, python-format
+msgid "Actual participation: %s"
+msgstr "Participació real: %s"
