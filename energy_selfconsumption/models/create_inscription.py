@@ -8,6 +8,8 @@ from odoo.exceptions import ValidationError
 
 from ..config import (
     ACCESS_TARIFF_VALUES,
+    INSCRIPTION_STATE_CANCELLED,
+    INSCRIPTION_STATE_INACTIVE,
     TARIFF_2_0TD,
     TARIFF_3_0TD,
     TARIFF_POWER_LIMITS,
@@ -323,7 +325,9 @@ class CreateInscription(models.AbstractModel):
         except Exception as e:
             return True, _(str(e))
 
-    def _create_supply_point(self, values, project, partner, owner, tariff):
+    def _create_supply_point(
+        self, values, project, partner, owner, tariff, reuse_inscription
+    ):
         """
         Create or update supply point based on CUPS code
 
@@ -351,12 +355,18 @@ class CreateInscription(models.AbstractModel):
             .search([("code", "=", values["supplypoint_cups"])])
         )
 
-        # Create or update supply point
+        # Create or update supply point. Keep the previous cooperator and
+        # owner so the chatter can describe a real change.
+        previous_partner = self.env["res.partner"]
+        previous_owner = self.env["res.partner"]
+        supply_point_existed = bool(supply_point)
         if not supply_point:
             error, supply_point = self._create_new_supply_point(
                 values, project, partner, owner, tariff
             )
         else:
+            previous_partner = supply_point.partner_id
+            previous_owner = supply_point.owner_id
             error, supply_point = self._update_existing_supply_point(
                 supply_point, values, project, partner, owner, tariff
             )
@@ -380,16 +390,32 @@ class CreateInscription(models.AbstractModel):
             "inscriptionselfconsumption_annual_electricity_use", False
         )
 
-        # Create inscription record
-        self._create_inscription_record(
-            project,
-            partner,
-            effective_date,
-            mandate,
-            participation,
-            annual_electricity_use,
-            supply_point,
-        )
+        # Reuse the cancelled inscription instead of inserting a second row.
+        if reuse_inscription:
+            inscription = self._reuse_inscription_record(
+                reuse_inscription,
+                project,
+                partner,
+                effective_date,
+                mandate,
+                participation,
+                annual_electricity_use,
+                supply_point,
+            )
+            if supply_point_existed:
+                supply_point.with_user(self.env.user).post_inscription_arrival(
+                    inscription, previous_partner, previous_owner
+                )
+        else:
+            self._create_inscription_record(
+                project,
+                partner,
+                effective_date,
+                mandate,
+                participation,
+                annual_electricity_use,
+                supply_point,
+            )
 
         return False, _("You have successfully registered.")
 
@@ -425,13 +451,19 @@ class CreateInscription(models.AbstractModel):
         if cups_error:
             return True, cups_error
 
-        # Check for duplicate registration
-        if partner and self._is_partner_already_registered(
-            project, partner, values["supplypoint_cups"]
-        ):
+        # A non-cancelled inscription for this cooperator, CUPS and project
+        # still blocks the registration. A cancelled one is reused below.
+        cups = values["supplypoint_cups"]
+        if partner and self._is_partner_already_registered(project, partner, cups):
             return True, _(
                 "Partner with VAT {vat} is already registered in project {code}"
             ).format(vat=partner.vat, code=project.code)
+        different_cooperator = self._different_cooperator_message(
+            project, partner, cups
+        )
+        if different_cooperator:
+            return True, different_cooperator
+        reuse_inscription = self._latest_cancelled_inscription(project, cups)
 
         # Writes stay inside a savepoint. Returning an error from a nested
         # try/except would otherwise commit the supply point and the parent
@@ -453,7 +485,7 @@ class CreateInscription(models.AbstractModel):
                 )
                 tariff = self._determine_tariff(contracted_power, values)
                 error, message = self._create_supply_point(
-                    values, project, partner, owner, tariff
+                    values, project, partner, owner, tariff, reuse_inscription
                 )
                 if error:
                     raise ValidationError(message)
@@ -709,10 +741,56 @@ class CreateInscription(models.AbstractModel):
         return datetime.strptime(mandate_auth_date, date_format).date()
 
     def _is_partner_already_registered(self, project, partner, code):
-        """Check if the partner is already enrolled in the project."""
-        return project.inscription_ids.filtered_domain(
-            [("partner_id", "=", partner.id), ("code", "=", code)]
+        """True when this cooperator already has a non-cancelled inscription."""
+        return bool(
+            self._partner_cups_inscriptions(project, partner, code).filtered(
+                lambda inscription: inscription.state != INSCRIPTION_STATE_CANCELLED
+            )
         )
+
+    def _cancelled_same_partner_inscription(self, project, partner, code):
+        """Most recent cancelled inscription for this cooperator, CUPS and project."""
+        cancelled = self._partner_cups_inscriptions(project, partner, code).filtered(
+            lambda inscription: inscription.state == INSCRIPTION_STATE_CANCELLED
+        )
+        return cancelled.sorted(
+            key=lambda inscription: (inscription.create_date, inscription.id),
+            reverse=True,
+        )[:1]
+
+    def _partner_cups_inscriptions(self, project, partner, code):
+        return self._project_cups_inscriptions(project, code).filtered(
+            lambda inscription: inscription.partner_id == partner
+        )
+
+    def _project_cups_inscriptions(self, project, code):
+        return project.inscription_ids.filtered(
+            lambda inscription: inscription.code == code
+        )
+
+    def _latest_cancelled_inscription(self, project, code):
+        """Most recent cancelled inscription for this project and CUPS."""
+        cancelled = self._project_cups_inscriptions(project, code).filtered(
+            lambda inscription: inscription.state == INSCRIPTION_STATE_CANCELLED
+        )
+        return cancelled.sorted(
+            key=lambda inscription: (inscription.create_date, inscription.id),
+            reverse=True,
+        )[:1]
+
+    def _different_cooperator_message(self, project, partner, code):
+        """Reject a CUPS that still belongs to another cooperator."""
+        blocking = self._project_cups_inscriptions(project, code).filtered(
+            lambda inscription: inscription.state != INSCRIPTION_STATE_CANCELLED
+            and inscription.partner_id != partner
+        )
+        if not blocking:
+            return False
+        return _(
+            "This CUPS is already linked to another member person or entity of "
+            "the Community for this project. Please contact the Community "
+            "administrators to manage it (%(email)s)."
+        ) % {"email": project.company_id.email or ""}
 
     def _get_participation(self, values, project):
         """Seeks participation in the project."""
@@ -750,8 +828,47 @@ class CreateInscription(models.AbstractModel):
         supply_point,
     ):
         # partner = partner.sudo().get_partner_with_type()
-        """Creates the registration record."""
-        self.env["energy_selfconsumption.inscription_selfconsumption"].sudo().create(
+        """Creates the registration record and logs the received values."""
+        inscription = (
+            self.env["energy_selfconsumption.inscription_selfconsumption"]
+            .sudo()
+            .create(
+                {
+                    "project_id": project.project_id.id,
+                    "selfconsumption_project_id": project.id,
+                    "partner_id": partner.id,
+                    "effective_date": effective_date,
+                    "mandate_id": mandate.id if mandate else False,
+                    "participation_id": participation.id,
+                    "participation_assigned_quantity": participation.quantity,
+                    "participation_real_quantity": participation.quantity,
+                    "annual_electricity_use": annual_electricity_use,
+                    "accept": True,
+                    "member": True,
+                    "supply_point_id": supply_point.id,
+                }
+            )
+        )
+        inscription.with_user(self.env.user).post_received_values()
+        return inscription
+
+    def _reuse_inscription_record(
+        self,
+        inscription,
+        project,
+        partner,
+        effective_date,
+        mandate,
+        participation,
+        annual_electricity_use,
+        supply_point,
+    ):
+        """Set a cancelled inscription back to inactive with the new values.
+
+        Requested and agreed participation take the quantity of this
+        registration. Actual participation goes back to zero.
+        """
+        inscription.sudo().write(
             {
                 "project_id": project.project_id.id,
                 "selfconsumption_project_id": project.id,
@@ -760,13 +877,16 @@ class CreateInscription(models.AbstractModel):
                 "mandate_id": mandate.id if mandate else False,
                 "participation_id": participation.id,
                 "participation_assigned_quantity": participation.quantity,
-                "participation_real_quantity": participation.quantity,
+                "participation_real_quantity": 0.0,
                 "annual_electricity_use": annual_electricity_use,
                 "accept": True,
                 "member": True,
+                "state": INSCRIPTION_STATE_INACTIVE,
                 "supply_point_id": supply_point.id,
             }
         )
+        inscription.with_user(self.env.user).post_reused_values()
+        return inscription
 
     def _get_owner(
         self,

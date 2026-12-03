@@ -88,3 +88,97 @@ class TestCreateInscriptionCups(TransactionCase):
         self.assertTrue(error)
         self.assertFalse(self._supply_points(VALID_CUPS))
         self.assertEqual(Inscription.search_count([]), before_inscriptions)
+
+    def _demo_inscription(self):
+        inscription = self.env.ref(
+            "energy_selfconsumption.inscription_selfconsumption_1_selfconsumption_1_demo",
+            raise_if_not_found=False,
+        )
+        if inscription and inscription.participation_id and inscription.supply_point_id:
+            return inscription
+        candidates = self.env[
+            "energy_selfconsumption.inscription_selfconsumption"
+        ].search(
+            [
+                ("participation_id", "!=", False),
+                ("supply_point_id", "!=", False),
+                ("partner_id", "!=", False),
+            ],
+            limit=20,
+        )
+        for candidate in candidates:
+            siblings = candidate.selfconsumption_project_id.inscription_ids.filtered(
+                lambda item: item.partner_id == candidate.partner_id
+                and item.code == candidate.code
+                and item.id != candidate.id
+                and item.state != "cancelled"
+            )
+            if not siblings:
+                return candidate
+        return self.env["energy_selfconsumption.inscription_selfconsumption"]
+
+    def test_cancelled_inscription_of_the_same_cooperator_can_be_reused(self):
+        inscription = self._demo_inscription()
+        if not inscription or not inscription.participation_id:
+            self.skipTest("Demo inscription is not available")
+        inscription.write({"state": "cancelled", "participation_real_quantity": 2.0})
+        project = inscription.selfconsumption_project_id
+        partner = inscription.partner_id
+        code = inscription.code
+
+        self.assertFalse(
+            self.service._is_partner_already_registered(project, partner, code)
+        )
+        self.assertEqual(
+            self.service._cancelled_same_partner_inscription(project, partner, code),
+            inscription,
+        )
+
+        self.service._reuse_inscription_record(
+            inscription,
+            project,
+            partner,
+            inscription.effective_date,
+            inscription.mandate_id,
+            inscription.participation_id,
+            12.0,
+            inscription.supply_point_id,
+        )
+
+        self.assertEqual(inscription.state, "inactive")
+        self.assertEqual(inscription.participation_real_quantity, 0.0)
+        self.assertEqual(
+            inscription.participation_assigned_quantity,
+            inscription.participation_id.quantity,
+        )
+        self.assertEqual(inscription.annual_electricity_use, 12.0)
+        self.assertTrue(
+            inscription.message_ids.filtered(
+                lambda message: "inactive" in (message.body or "")
+                or "inactiva" in (message.body or "")
+            )
+        )
+
+    def test_another_cooperator_is_rejected_until_the_inscription_is_cancelled(self):
+        inscription = self._demo_inscription()
+        if not inscription:
+            self.skipTest("No inscription is available")
+        other = self.env["res.partner"].search(
+            [("id", "!=", inscription.partner_id.id)], limit=1
+        )
+        if not other:
+            self.skipTest("No second partner is available")
+        project = inscription.selfconsumption_project_id
+        code = inscription.code
+        inscription.write({"state": "inactive"})
+        message = self.service._different_cooperator_message(project, other, code)
+        self.assertTrue(message)
+        self.assertIn(project.company_id.email or "", message)
+
+        inscription.write({"state": "cancelled"})
+        self.assertFalse(
+            self.service._different_cooperator_message(project, other, code)
+        )
+        self.assertEqual(
+            self.service._latest_cancelled_inscription(project, code), inscription
+        )

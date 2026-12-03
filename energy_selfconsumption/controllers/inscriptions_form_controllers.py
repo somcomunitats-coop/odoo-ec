@@ -4,6 +4,7 @@ import re
 from odoo import _, http
 from odoo.http import request
 
+from odoo.addons.energy_communities.config import STATE_CANCELLED
 from odoo.addons.energy_communities.controllers.website_form_controllers import (
     WebsiteFormController,
 )
@@ -297,6 +298,7 @@ class WebsiteInscriptionsFormController(WebsiteFormController):
                             ("project_id", "=", int(values["model_id"])),
                             ("partner_id", "=", partner.id),
                             ("code", "=", values["supplypoint_cups"]),
+                            ("state", "!=", STATE_CANCELLED),
                         ]
                     )
                 )

@@ -144,13 +144,11 @@ msgid ""
 "<b>\n"
 "                                        The indicated maximum contracted power is very high.\n"
 "                                        Please check that this is correct.\n"
-"                                        Remember that we use '.' to express decimals, not ','.\n"
 "                                    </b>"
 msgstr ""
 "<b>\n"
-"                                La potència màxima contractada indicada és molt elevada.\n"
-"                                Comproveu que això sigui correcte.\n"
-"                                Recordeu que fem servir '.' per expressar decimals, no ','.\n"
+"                                Adierazitako gehienezko kontratatutako potentzia oso handia da.\n"
+"                                Mesedez, egiaztatu hau zuzena dela.\n"
 "                </b>"
 
 #. module: energy_selfconsumption
@@ -658,6 +656,7 @@ msgstr "Izen-ematearen aurrerapena"
 
 #. module: energy_selfconsumption
 #: model:ir.model.fields,field_description:energy_selfconsumption.field_energy_selfconsumption_inscription_selfconsumption__participation_assigned_quantity
+#: model_terms:ir.ui.view,arch_db:energy_selfconsumption.change_state_inscription_wizard_form_view
 msgid "Agreed participation"
 msgstr "Adostutako partaidetza"
 
@@ -1031,6 +1030,7 @@ msgstr "Derrigorrezko kadastro erreferentzia"
 #: model_terms:ir.ui.view,arch_db:energy_selfconsumption.view_export_csv_inscritions_wizard
 #: model_terms:ir.ui.view,arch_db:energy_selfconsumption.view_set_iban_inscriptions_form
 #: model_terms:ir.ui.view,arch_db:energy_selfconsumption.set_new_distribution_table_wizard_form_view
+#: model_terms:ir.ui.view,arch_db:energy_selfconsumption.change_state_inscription_wizard_form_view
 msgid "Cancel"
 msgstr "Indargabetu"
 
@@ -1091,9 +1091,9 @@ msgstr "Banaketa-taula aldatu"
 #. module: energy_selfconsumption
 #: model:ir.actions.act_window,name:energy_selfconsumption.change_state_inscription_wizard_action
 #: model:ir.actions.server,name:energy_selfconsumption.inscription_to_change_state_action
-#: model_terms:ir.ui.view,arch_db:energy_selfconsumption.change_state_inscription_wizard_form_view
-msgid "Change state inscription"
-msgstr "Aldatu inscriptzioaren egoera"
+#: model_terms:ir.ui.view,arch_db:energy_selfconsumption.inscription_view_form
+msgid "Change agreed contribution"
+msgstr "Adostutako ekarpena aldatu"
 
 #. module: energy_selfconsumption
 #: model_terms:ir.ui.view,arch_db:energy_selfconsumption.view_change_distribution_table_import_wizard_form
@@ -1377,6 +1377,7 @@ msgstr "Erregistro formularioa aktibatuta dagoen kontrolatzen du"
 #. module: energy_selfconsumption
 #: model:ir.model.fields,field_description:energy_selfconsumption.field_energy_selfconsumption_supply_point__partner_id
 #: model:ir.model.fields,field_description:energy_selfconsumption.field_energy_selfconsumption_supply_point_assignation__partner_id
+#: model:ir.model.fields,field_description:energy_selfconsumption.field_energy_selfconsumption_supply_point_modify_wizard__partner_id
 msgid "Cooperator"
 msgstr "Kooperatiba"
 
@@ -4193,6 +4194,7 @@ msgstr "Bestela"
 #: model:ir.model.fields,field_description:energy_selfconsumption.field_energy_selfconsumption_selfconsumption__owner_id
 #: model:ir.model.fields,field_description:energy_selfconsumption.field_energy_selfconsumption_supply_point__owner_id
 #: model:ir.model.fields,field_description:energy_selfconsumption.field_energy_selfconsumption_supply_point_assignation__owner_id
+#: model:ir.model.fields,field_description:energy_selfconsumption.field_energy_selfconsumption_supply_point_modify_wizard__owner_id
 msgid "Owner"
 msgstr "Titularra"
 
@@ -4746,7 +4748,7 @@ msgstr "Erakutsi banku-datuak"
 #. module: energy_selfconsumption
 #: model:ir.model.fields,field_description:energy_selfconsumption.field_energy_selfconsumption_inscription_selfconsumption__participation_quantity
 msgid "Requested participation"
-msgstr "Parte hartzea"
+msgstr "Eskatutako parte-hartzea"
 
 #. module: energy_selfconsumption
 #. odoo-python
@@ -4758,7 +4760,7 @@ msgstr "Derrigorrezko '{column}' zutabea ez da aurkitu CSV fitxategian"
 #. module: energy_selfconsumption
 #: model:ir.model.fields,field_description:energy_selfconsumption.field_energy_selfconsumption_supply_point__reseller_id
 msgid "Reseller"
-msgstr "Saltxin"
+msgstr "Merkaturatzailea"
 
 #. module: energy_selfconsumption
 #: model_terms:ir.ui.view,arch_db:energy_selfconsumption.distribution_table_form_view
@@ -5336,7 +5338,7 @@ msgstr "Bidali datu gehiago"
 #. module: energy_selfconsumption
 #: model:ir.model.fields,field_description:energy_selfconsumption.field_energy_selfconsumption_supply_point__supplier_id
 msgid "Supplier"
-msgstr "Hornitzaile"
+msgstr "Banatzailea"
 
 #. module: energy_selfconsumption
 #: model:ir.model.fields,field_description:energy_selfconsumption.field_res_partner__supply_ids
@@ -6693,3 +6695,306 @@ msgstr "<span>OHARRA: Konfigurazioak editatzeko eta aldatzeko, formularioa desak
 #, python-format
 msgid "WARNING: The person or entity linked to this request has registered an early inscription in the photovoltaic project {project}."
 msgstr "OHARRA: Eskaera honi lotutako pertsonak edo erakundeak izen-emate aurreratua erregistratu du proiektu fotovoltaiko honetan: {project}."
+
+#. module: energy_selfconsumption
+#: model_terms:ir.ui.view,arch_db:energy_selfconsumption.supply_point_tree_view
+msgid "Population"
+msgstr "Herriaren izena"
+
+#. module: energy_selfconsumption
+#: model:ir.model.fields,field_description:energy_selfconsumption.field_energy_selfconsumption_supply_point__partner_differs_from_owner
+#: model_terms:ir.ui.view,arch_db:energy_selfconsumption.supply_point_search_view
+msgid "Cooperator different from owner"
+msgstr "Titularra ez den bazkidea"
+
+#. module: energy_selfconsumption
+#: model:ir.model.fields,help:energy_selfconsumption.field_energy_selfconsumption_supply_point__partner_differs_from_owner
+msgid "True when the cooperator and the owner are different partners"
+msgstr "Egia bazkidea eta titularra kontaktu desberdinak direnean"
+
+#. module: energy_selfconsumption
+#: model_terms:ir.ui.view,arch_db:energy_selfconsumption.supply_point_search_view
+msgid "Linked to a distribution table"
+msgstr "Banaketa-taulari lotua"
+
+#. module: energy_selfconsumption
+#: model_terms:ir.ui.view,arch_db:energy_selfconsumption.supply_point_search_view
+msgid "Linked to an active distribution table"
+msgstr "Banaketa-taula aktibo bati lotua"
+
+#. module: energy_selfconsumption
+#: model_terms:ir.actions.act_window,help:energy_selfconsumption.supply_point_form_act_window
+msgid "No supply points yet."
+msgstr "Oraindik ez dago hornidura-punturik."
+
+#. module: energy_selfconsumption
+#: model_terms:ir.actions.act_window,help:energy_selfconsumption.supply_point_form_act_window
+msgid "Supply points are created from an inscription or from a CSV import."
+msgstr "Hornidura-puntuak izen-emate batetik edo CSV inportazio batetik sortzen dira."
+#. module: energy_selfconsumption
+#: model:ir.model.fields,field_description:energy_selfconsumption.field_energy_selfconsumption_supply_point_modify_wizard__justification
+msgid "Change justification"
+msgstr "Aldaketaren justifikazioa"
+
+#. module: energy_selfconsumption
+#: model_terms:ir.ui.view,arch_db:energy_selfconsumption.supply_point_modify_wizard_form_view
+#: model_terms:ir.ui.view,arch_db:energy_selfconsumption.supply_point_form_view
+#. odoo-python
+#: code:addons/energy_selfconsumption/models/supply_point.py:0
+#, python-format
+msgid "Modify Supply Point"
+msgstr "Aldatu horniketa-puntua"
+
+#. module: energy_selfconsumption
+#: model_terms:ir.ui.view,arch_db:energy_selfconsumption.supply_point_modify_wizard_form_view
+msgid "Free text field in case you want to record the reason for the change for historical traceability. It is not mandatory."
+msgstr "Testu libreko eremua, trazabilitate historikoari begira aldaketaren arrazoia jasota utzi nahi izanez gero. Ez da beharrezkoa betetzea."
+
+#. module: energy_selfconsumption
+#: model_terms:ir.ui.view,arch_db:energy_selfconsumption.supply_point_modify_wizard_form_view
+msgid "ATTENTION: If the Supply Point is linked to the active distribution table, changing the cooperator person or entity means the current fee invoicing contract related to this Supply Point must be modified to link it to the new cooperator."
+msgstr "KONTUZ: Hornidura-puntua banaketa aktiboaren taulari lotuta badago, pertsona/erakunde bazkidea aldatzeak berekin dakar hornidura-puntu honekin lotuta dagoen kuoten fakturazioaren indarreko kontratua aldatzea, bazkide berriarekin lotzeko."
+
+#. module: energy_selfconsumption
+#: model_terms:ir.ui.view,arch_db:energy_selfconsumption.supply_point_modify_wizard_form_view
+msgid "ATTENTION: If the Supply Point is linked to the active distribution table, changing the owner person or entity may mean the representation documents and the project distribution agreement have to be submitted again to the distributor."
+msgstr "KONTUZ: Hornidura-puntua banaketa-taulari lotuta badago, pertsona/erakunde titularra aldatzeak ekar dezake banatzaileari berriz ere aurkeztu behar izatea ordezkaritza-dokumentuak eta proiektua banatzeko akordioa."
+
+#. module: energy_selfconsumption
+#. odoo-python
+#: code:addons/energy_selfconsumption/wizards/supply_point_modify_wizard.py:0
+#, python-format
+msgid "COOPERATOR CHANGE: User %(user)s has changed the existing cooperator %(old)s for this new one %(new)s"
+msgstr "BAZKIDE-ALDAKETA: %(user)s erabiltzaileak aldatu egin du lehengo bazkidea %(old)s, eta, horren ordez, beste hau jarri du: %(new)s"
+
+#. module: energy_selfconsumption
+#. odoo-python
+#: code:addons/energy_selfconsumption/wizards/supply_point_modify_wizard.py:0
+#, python-format
+msgid "OWNER CHANGE: User %(user)s has changed the existing owner %(old)s for this new one %(new)s"
+msgstr "TITULARRA ALDATZEA: %(user)s erabiltzaileak aldatu egin du lehengo titularra %(old)s, eta, horren ordez, beste hau jarri du: %(new)s"
+
+#. module: energy_selfconsumption
+#. odoo-python
+#: code:addons/energy_selfconsumption/wizards/supply_point_modify_wizard.py:0
+#, python-format
+msgid "CHANGE JUSTIFICATION: %(justification)s"
+msgstr "ALDAKETAREN JUSTIFIKAZIOA: %(justification)s"
+#. module: energy_selfconsumption
+#: model_terms:ir.ui.view,arch_db:energy_selfconsumption.supply_point_form_view
+msgid "Reception date"
+msgstr "Jasotze-data"
+
+#. module: energy_selfconsumption
+#: model:ir.model.fields,help:energy_selfconsumption.field_energy_selfconsumption_supply_point__inscription_ids
+msgid "Inscriptions linked to this CUPS"
+msgstr "CUPS honi lotutako izen-emateak"
+#. module: energy_selfconsumption
+#: model_terms:ir.ui.view,arch_db:energy_selfconsumption.inscription_view_tree
+msgid "Open form"
+msgstr "Ireki formularioa"
+
+#. module: energy_selfconsumption
+#: model:ir.model.fields,help:energy_selfconsumption.field_energy_selfconsumption_inscription_selfconsumption__distribution_table_ids
+msgid "Distribution tables of this project that include the supply point"
+msgstr "Proiektu honetako banaketa-taulak, hornidura-puntua barne hartzen dutenak"
+
+#. module: energy_selfconsumption
+#. odoo-python
+#: code:addons/energy_selfconsumption/models/inscription.py:0
+#, python-format
+msgid "Inscription received with the following values:"
+msgstr "Izen-ematea balio hauekin jaso da:"
+
+#. module: energy_selfconsumption
+#. odoo-python
+#: code:addons/energy_selfconsumption/models/inscription.py:0
+#, python-format
+msgid "Project: %s"
+msgstr "Proiektua: %s"
+
+#. module: energy_selfconsumption
+#. odoo-python
+#: code:addons/energy_selfconsumption/models/inscription.py:0
+#, python-format
+msgid "Cooperator: %s"
+msgstr "Bazkidea: %s"
+
+#. module: energy_selfconsumption
+#. odoo-python
+#: code:addons/energy_selfconsumption/models/inscription.py:0
+#, python-format
+msgid "Owner: %s"
+msgstr "Titularra: %s"
+
+#. module: energy_selfconsumption
+#. odoo-python
+#: code:addons/energy_selfconsumption/models/inscription.py:0
+#, python-format
+msgid "Supply point: %s"
+msgstr "Hornidura-puntua: %s"
+
+#. module: energy_selfconsumption
+#. odoo-python
+#: code:addons/energy_selfconsumption/models/inscription.py:0
+#, python-format
+msgid "Effective date: %s"
+msgstr "Data eraginkorra: %s"
+
+#. module: energy_selfconsumption
+#. odoo-python
+#: code:addons/energy_selfconsumption/models/inscription.py:0
+#, python-format
+msgid "Requested participation: %s"
+msgstr "Eskatutako parte-hartzea: %s"
+
+#. module: energy_selfconsumption
+#. odoo-python
+#: code:addons/energy_selfconsumption/models/inscription.py:0
+#, python-format
+msgid "Annual electricity use: %s kWh"
+msgstr "Urteko kontsumo elektrikoa: %s kWh"
+
+#. module: energy_selfconsumption
+#. odoo-python
+#: code:addons/energy_selfconsumption/models/inscription.py:0
+#, python-format
+msgid "IBAN: %s"
+msgstr "IBAN: %s"
+
+#. module: energy_selfconsumption
+#. odoo-python
+#: code:addons/energy_selfconsumption/models/supply_point.py:0
+#, python-format
+msgid "On %(date)s, this new inscription %(inscription)s arrived and generated these changes on this supply point:"
+msgstr "%(date)s-an iritsi da %(inscription)s inskripzio berria, eta aldaketa hauek eragin ditu hornidura-puntu honetan:"
+
+#. module: energy_selfconsumption
+#. odoo-python
+#: code:addons/energy_selfconsumption/models/supply_point.py:0
+#, python-format
+msgid "Values received when the supply point was created:"
+msgstr "Hornidura-puntua sortzean jasotako balioak:"
+
+#. module: energy_selfconsumption
+#. odoo-python
+#: code:addons/energy_selfconsumption/models/inscription.py:0
+#, python-format
+msgid "Values received when the inscription was created:"
+msgstr "Inskripzioaren sorreran jasotako baloreak:"
+
+#. module: energy_selfconsumption
+#. odoo-python
+#: code:addons/energy_selfconsumption/models/inscription.py:0
+#, python-format
+msgid "Changed values:"
+msgstr "Aldatutako balioak:"
+
+#. module: energy_selfconsumption
+#. odoo-python
+#: code:addons/energy_selfconsumption/models/inscription.py:0
+#, python-format
+msgid "Used in selfconsumption: %s"
+msgstr "Autokontsumoan erabilia: %s"
+
+#. module: energy_selfconsumption
+#. odoo-python
+#: code:addons/energy_selfconsumption/models/inscription.py:0
+#, python-format
+msgid "Vulnerability situation: %s"
+msgstr "Kalteberatasun-egoera: %s"
+
+#. module: energy_selfconsumption
+#. odoo-python
+#: code:addons/energy_selfconsumption/models/inscription.py:0
+#, python-format
+msgid "Status: %s"
+msgstr "Egoera: %s"
+
+#. module: energy_selfconsumption
+#. odoo-python
+#: code:addons/energy_selfconsumption/models/inscription.py:0
+#, python-format
+msgid "%(field)s: %(old)s → %(new)s"
+msgstr "%(field)s: %(old)s → %(new)s"
+
+#. module: energy_selfconsumption
+#: model_terms:ir.ui.view,arch_db:energy_selfconsumption.inscription_view_form
+#: model_terms:ir.ui.view,arch_db:energy_selfconsumption.inscription_view_tree
+msgid "Registration date"
+msgstr "Erregistro-data"
+
+#. module: energy_selfconsumption
+#: model_terms:ir.ui.view,arch_db:energy_selfconsumption.inscription_view_form
+msgid "Supply point"
+msgstr "Hornikuntza Puntua"
+
+#. module: energy_selfconsumption
+#: model_terms:ir.ui.view,arch_db:energy_selfconsumption.change_state_inscription_wizard_form_view
+msgid "Accept"
+msgstr "Onartu"
+
+#. module: energy_selfconsumption
+#: model:ir.model.fields,field_description:energy_selfconsumption.field_cooperative_membership__has_cooperator_supply_point
+msgid "Cooperator of a supply point"
+msgstr "Hornidura-puntu bateko bazkidea"
+
+#. module: energy_selfconsumption
+#: model:ir.model.fields,help:energy_selfconsumption.field_cooperative_membership__has_cooperator_supply_point
+msgid "True when this member is the cooperator of at least one supply point"
+msgstr "Pertsona hau gutxienez hornidura-puntu baten bazkidea den adierazten du."
+
+#. module: energy_selfconsumption
+#: model_terms:ir.ui.view,arch_db:energy_selfconsumption.inscription_view_form
+msgid "Date on which the inscription is considered formally registered in the project."
+msgstr "Proiektuko inskripzioa formalki erregistratu den data."
+
+#. module: energy_selfconsumption
+#: model_terms:ir.ui.view,arch_db:energy_selfconsumption.inscription_view_form
+msgid "Change IBAN"
+msgstr "IBAN aldatu"
+
+#. module: energy_selfconsumption
+#: model_terms:ir.ui.view,arch_db:energy_selfconsumption.inscription_view_form
+msgid "Change the supply point cooperator and/or owner"
+msgstr "Hornitze-guneko bazkidea eta/edo titularra aldatu"
+
+#. module: energy_selfconsumption
+#: model_terms:ir.ui.view,arch_db:energy_selfconsumption.change_state_inscription_wizard_form_view
+msgid "If the inscription is Active, changing its agreed participation moves its state from Active to Change."
+msgstr "Inskripzioa Aktibo egoeran badago, Adostutako parte-hartzea aldatzean egoera Aktibotik Aldatu egoerara igaroko da."
+
+#. module: energy_selfconsumption
+#. odoo-python
+#: code:addons/energy_selfconsumption/models/inscription.py:0
+#, python-format
+msgid "This inscription was set back to inactive from a new registration, with the following values:"
+msgstr "Inskripzio hau erregistro berri batetik inaktibora itzuli da, balio hauekin:"
+
+#. module: energy_selfconsumption
+#. odoo-python
+#: code:addons/energy_selfconsumption/models/inscription.py:0
+#, python-format
+msgid "Agreed participation: %s"
+msgstr "Adostutako parte-hartzea: %s"
+
+#. module: energy_selfconsumption
+#. odoo-python
+#: code:addons/energy_selfconsumption/models/inscription.py:0
+#, python-format
+msgid "Actual participation: %s"
+msgstr "Benetako parte-hartzea: %s"
+
+#. module: energy_selfconsumption
+#. odoo-python
+#: code:addons/energy_selfconsumption/models/create_inscription.py:0
+#, python-format
+msgid "This CUPS is already linked to another member person or entity of the Community for this project. Please contact the Community administrators to manage it (%(email)s)."
+msgstr "CUPS hau proiektu honetarako Erkidegoko beste pertsona/erakunde bazkide bati lotuta dago. Mesedez, jarri harremanetan Komunidadako administratzaileekin, kudeatzeko (%(email)s)."
+
+#. module: energy_selfconsumption
+#. odoo-python
+#: code:addons/energy_selfconsumption/models/inscription.py:0
+#, python-format
+msgid "CUPS '{cups}' already has an inscription in project '{project}'"
+msgstr "'{cups}' CUPSak badu dagoeneko inskripzio bat '{project}' proiektuan"

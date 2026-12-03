@@ -113,11 +113,13 @@ managing collective self-consumption projects under Spanish energy regulations.
         "wizards/set_iban_inscriptions_wizard_views.xml",
         "wizards/export_csv_inscriptions_wizard_views.xml",
         "wizards/set_new_distribution_table_wizard_views.xml",
+        "wizards/supply_point_modify_wizard_views.xml",
         "wizards/email_sending_assistant.xml",
         # Main views
         "views/contract_views.xml",
         "views/distribution_table_views.xml",
         "views/inscription_views.xml",
+        "views/cooperative_membership_views.xml",
         "views/selfconsumption_views.xml",
         "views/res_config_settings.xml",
         "views/res_partner_views.xml",

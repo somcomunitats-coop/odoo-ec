@@ -66,9 +66,19 @@ class SetIbanInscriptionsWizard(models.TransientModel):
         if not selfconsumption.exists():
             raise ValidationError(_("Self-consumption project not found"))
 
-        # Create lines for each inscription
+        # From an inscription form, load only that inscription.
+        # From the project, load every inscription of the project.
+        inscriptions = selfconsumption.inscription_ids
+        selected_ids = self.env.context.get("iban_inscription_ids")
+        if selected_ids:
+            inscriptions = inscriptions.filtered(
+                lambda inscription: inscription.id in selected_ids
+            )
+            if not inscriptions:
+                raise ValidationError(_("No inscriptions found to configure"))
+
         line_values = []
-        for inscription in selfconsumption.inscription_ids:
+        for inscription in inscriptions:
             line_data = self._prepare_inscription_line_data(inscription)
             line_values.append((0, 0, line_data))
 

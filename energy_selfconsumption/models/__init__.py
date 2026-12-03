@@ -16,3 +16,4 @@ from . import selfconsumption
 from . import supply_point
 from . import supply_point_assignation
 from . import contract_template
+from . import cooperative_membership
