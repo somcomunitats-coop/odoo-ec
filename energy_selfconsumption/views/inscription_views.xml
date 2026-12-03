@@ -20,17 +20,10 @@ Main functionalities:
             <field name="name">Inscription List</field>
             <field name="model">energy_selfconsumption.inscription_selfconsumption</field>
             <field name="arch" type="xml">
-                <tree create="false" 
-                      editable="bottom"
-                      decoration-warning="state == 'change'" 
-                      decoration-success="state == 'active'" 
+                <tree create="false"
+                      decoration-warning="state == 'change'"
+                      decoration-success="state == 'active'"
                       decoration-danger="state == 'cancelled'">
-                    <button
-                        name="action_open_form"
-                        type="object"
-                        icon="fa-external-link"
-                        title="Open form"
-                    />
                     <!-- Inscription state -->
                     <field name="state" width="6%" optional="show" readonly="1"/>
                     
