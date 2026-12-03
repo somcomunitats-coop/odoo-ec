@@ -1089,6 +1089,7 @@ msgstr "Referencia catastral obligatoria"
 #: model_terms:ir.ui.view,arch_db:energy_selfconsumption.view_export_csv_inscritions_wizard
 #: model_terms:ir.ui.view,arch_db:energy_selfconsumption.view_set_iban_inscriptions_form
 #: model_terms:ir.ui.view,arch_db:energy_selfconsumption.set_new_distribution_table_wizard_form_view
+#: model_terms:ir.ui.view,arch_db:energy_selfconsumption.change_state_inscription_wizard_form_view
 msgid "Cancel"
 msgstr "Cancelar"
 
@@ -6994,6 +6995,21 @@ msgstr "Fecha registro"
 #: model_terms:ir.ui.view,arch_db:energy_selfconsumption.inscription_view_form
 msgid "Supply point"
 msgstr "Punto de suministro"
+
+#. module: energy_selfconsumption
+#: model_terms:ir.ui.view,arch_db:energy_selfconsumption.change_state_inscription_wizard_form_view
+msgid "Accept"
+msgstr "Aceptar"
+
+#. module: energy_selfconsumption
+#: model:ir.model.fields,field_description:energy_selfconsumption.field_cooperative_membership__has_cooperator_supply_point
+msgid "Cooperator of a supply point"
+msgstr "Socia de un punto de suministro"
+
+#. module: energy_selfconsumption
+#: model:ir.model.fields,help:energy_selfconsumption.field_cooperative_membership__has_cooperator_supply_point
+msgid "True when this member is the cooperator of at least one supply point"
+msgstr "Indica si esta persona es la socia de al menos un punto de suministro."
 
 #. module: energy_selfconsumption
 #: model_terms:ir.ui.view,arch_db:energy_selfconsumption.inscription_view_form
