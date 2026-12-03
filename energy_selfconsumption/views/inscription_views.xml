@@ -218,7 +218,7 @@ Main functionalities:
             <field name="binding_view_types">list,form</field>
             <field name="state">code</field>
             <field name="code">
-                action = record.change_state_inscription()
+                action = records.change_state_inscription()
             </field>
         </record>
         

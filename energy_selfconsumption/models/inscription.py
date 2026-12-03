@@ -286,17 +286,25 @@ class Inscription(models.Model):
         return action
 
     def change_state_inscription(self):
-        """
-        Open wizard to change inscription state
+        """Open the agreed-contribution wizard for these inscriptions.
 
-        Returns:
-            dict: Action dictionary for opening the wizard
+        The form button calls this on the open inscription. The list action
+        calls it on the selected inscriptions. The returned context keeps
+        only those records, so a form opened from a list does not carry the
+        rest of the page into the wizard.
         """
-        ctx = self.env.context.copy()
         action = self.env.ref(
             "energy_selfconsumption.change_state_inscription_wizard_action"
         ).read()[0]
-        action["context"] = ctx
+        context = dict(self.env.context)
+        context.update(
+            {
+                "active_id": self.ids[0] if self.ids else False,
+                "active_ids": self.ids,
+                "active_model": self._name,
+            }
+        )
+        action["context"] = context
         return action
 
     def action_open_form(self):
