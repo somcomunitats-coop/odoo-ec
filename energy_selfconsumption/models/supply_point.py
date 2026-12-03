@@ -6,7 +6,11 @@ from stdnum.exceptions import *
 from odoo import _, api, fields, models
 from odoo.exceptions import ValidationError
 
-from odoo.addons.energy_communities.config import STATE_ACTIVE, STATE_INACTIVE
+from odoo.addons.energy_communities.config import (
+    STATE_ACTIVE,
+    STATE_CANCELLED,
+    STATE_INACTIVE,
+)
 
 from ..config import ACCESS_TARIFF_VALUES, TARIFF_2_0TD, TARIFF_3_0TD
 from ..utils.validation_utils import (
@@ -450,6 +454,48 @@ class SupplyPoint(models.Model):
                 body=supply_point._inscription_arrival_message(
                     inscription, previous_partner, previous_owner
                 ),
+                author_id=author.id,
+                subtype_xmlid="mail.mt_note",
+            )
+            supply_point.post_partner_changes_on_inscriptions(
+                previous_partner, previous_owner
+            )
+
+    def post_partner_changes_on_inscriptions(self, previous_partner, previous_owner):
+        """Copy a cooperator or owner change onto the supply point inscriptions."""
+        author = self.env.user.partner_id
+        for supply_point in self:
+            inscriptions = supply_point.inscription_ids.filtered(
+                lambda inscription: inscription.state != STATE_CANCELLED
+            )
+            if previous_partner and previous_partner != supply_point.partner_id:
+                supply_point._post_on_inscriptions(
+                    inscriptions,
+                    supply_point._partner_change_sentence(
+                        "COOPERATOR CHANGE: User %(user)s has changed the existing "
+                        "cooperator %(old)s for this new one %(new)s",
+                        previous_partner,
+                        supply_point.partner_id,
+                    ),
+                    author,
+                )
+            if previous_owner and previous_owner != supply_point.owner_id:
+                supply_point._post_on_inscriptions(
+                    inscriptions,
+                    supply_point._partner_change_sentence(
+                        "OWNER CHANGE: User %(user)s has changed the existing owner "
+                        "%(old)s for this new one %(new)s",
+                        previous_owner,
+                        supply_point.owner_id,
+                    ),
+                    author,
+                )
+
+    def _post_on_inscriptions(self, inscriptions, sentence, author):
+        body = Markup("<p>%s</p>") % sentence
+        for inscription in inscriptions:
+            inscription.sudo().message_post(
+                body=body,
                 author_id=author.id,
                 subtype_xmlid="mail.mt_note",
             )

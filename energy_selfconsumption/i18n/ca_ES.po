@@ -1090,9 +1090,9 @@ msgstr "Canviar taula de distribució"
 #. module: energy_selfconsumption
 #: model:ir.actions.act_window,name:energy_selfconsumption.change_state_inscription_wizard_action
 #: model:ir.actions.server,name:energy_selfconsumption.inscription_to_change_state_action
-#: model_terms:ir.ui.view,arch_db:energy_selfconsumption.change_state_inscription_wizard_form_view
-msgid "Change state inscription"
-msgstr "Canviar estat d'inscripció"
+#: model_terms:ir.ui.view,arch_db:energy_selfconsumption.inscription_view_form
+msgid "Change agreed contribution"
+msgstr "Canviar aportació acordada"
 
 #. module: energy_selfconsumption
 #: model_terms:ir.ui.view,arch_db:energy_selfconsumption.view_change_distribution_table_import_wizard_form
@@ -6882,6 +6882,74 @@ msgstr "A data %(date)s, ha arribat aquesta nova inscripció %(inscription)s i h
 #, python-format
 msgid "Values received when the supply point was created:"
 msgstr "Valors rebuts en la creació del punt de subministrament:"
+
+#. module: energy_selfconsumption
+#. odoo-python
+#: code:addons/energy_selfconsumption/models/inscription.py:0
+#, python-format
+msgid "Values received when the inscription was created:"
+msgstr "Valors rebuts en la creació de la inscripció:"
+
+#. module: energy_selfconsumption
+#. odoo-python
+#: code:addons/energy_selfconsumption/models/inscription.py:0
+#, python-format
+msgid "Changed values:"
+msgstr "Valors modificats:"
+
+#. module: energy_selfconsumption
+#. odoo-python
+#: code:addons/energy_selfconsumption/models/inscription.py:0
+#, python-format
+msgid "Used in selfconsumption: %s"
+msgstr "Usat en autoconsum: %s"
+
+#. module: energy_selfconsumption
+#. odoo-python
+#: code:addons/energy_selfconsumption/models/inscription.py:0
+#, python-format
+msgid "Vulnerability situation: %s"
+msgstr "Situació de vulnerabilitat: %s"
+
+#. module: energy_selfconsumption
+#. odoo-python
+#: code:addons/energy_selfconsumption/models/inscription.py:0
+#, python-format
+msgid "Status: %s"
+msgstr "Estat: %s"
+
+#. module: energy_selfconsumption
+#. odoo-python
+#: code:addons/energy_selfconsumption/models/inscription.py:0
+#, python-format
+msgid "%(field)s: %(old)s → %(new)s"
+msgstr "%(field)s: %(old)s → %(new)s"
+
+#. module: energy_selfconsumption
+#: model_terms:ir.ui.view,arch_db:energy_selfconsumption.inscription_view_form
+#: model_terms:ir.ui.view,arch_db:energy_selfconsumption.inscription_view_tree
+msgid "Registration date"
+msgstr "Fecha registre"
+
+#. module: energy_selfconsumption
+#: model_terms:ir.ui.view,arch_db:energy_selfconsumption.inscription_view_form
+msgid "Date on which the inscription is considered formally registered in the project."
+msgstr "Data en què es considera que s'ha registrat formalment la inscripció al projecte."
+
+#. module: energy_selfconsumption
+#: model_terms:ir.ui.view,arch_db:energy_selfconsumption.inscription_view_form
+msgid "Change IBAN"
+msgstr "Canviar IBAN"
+
+#. module: energy_selfconsumption
+#: model_terms:ir.ui.view,arch_db:energy_selfconsumption.inscription_view_form
+msgid "Change the supply point cooperator and/or owner"
+msgstr "Canviar sòcia i/o titular del Punt de subministrament"
+
+#. module: energy_selfconsumption
+#: model_terms:ir.ui.view,arch_db:energy_selfconsumption.change_state_inscription_wizard_form_view
+msgid "If the inscription is Active, changing its agreed participation moves its state from Active to Change."
+msgstr "Si la inscripció està en estat d'Activa, en modificar la seva Participació acordada, el seu estat passarà d'Activa a Canviar."
 
 #. module: energy_selfconsumption
 #. odoo-python
