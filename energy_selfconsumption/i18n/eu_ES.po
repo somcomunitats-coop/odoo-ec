@@ -1089,9 +1089,9 @@ msgstr "Banaketa-taula aldatu"
 #. module: energy_selfconsumption
 #: model:ir.actions.act_window,name:energy_selfconsumption.change_state_inscription_wizard_action
 #: model:ir.actions.server,name:energy_selfconsumption.inscription_to_change_state_action
-#: model_terms:ir.ui.view,arch_db:energy_selfconsumption.change_state_inscription_wizard_form_view
-msgid "Change state inscription"
-msgstr "Aldatu inscriptzioaren egoera"
+#: model_terms:ir.ui.view,arch_db:energy_selfconsumption.inscription_view_form
+msgid "Change agreed contribution"
+msgstr "Adostutako ekarpena aldatu"
 
 #. module: energy_selfconsumption
 #: model_terms:ir.ui.view,arch_db:energy_selfconsumption.view_change_distribution_table_import_wizard_form
@@ -6873,6 +6873,74 @@ msgstr "%(date)s-an iritsi da %(inscription)s inskripzio berria, eta aldaketa ha
 #, python-format
 msgid "Values received when the supply point was created:"
 msgstr "Hornidura-puntua sortzean jasotako balioak:"
+
+#. module: energy_selfconsumption
+#. odoo-python
+#: code:addons/energy_selfconsumption/models/inscription.py:0
+#, python-format
+msgid "Values received when the inscription was created:"
+msgstr "Inskripzioaren sorreran jasotako baloreak:"
+
+#. module: energy_selfconsumption
+#. odoo-python
+#: code:addons/energy_selfconsumption/models/inscription.py:0
+#, python-format
+msgid "Changed values:"
+msgstr "Aldatutako balioak:"
+
+#. module: energy_selfconsumption
+#. odoo-python
+#: code:addons/energy_selfconsumption/models/inscription.py:0
+#, python-format
+msgid "Used in selfconsumption: %s"
+msgstr "Autokontsumoan erabilia: %s"
+
+#. module: energy_selfconsumption
+#. odoo-python
+#: code:addons/energy_selfconsumption/models/inscription.py:0
+#, python-format
+msgid "Vulnerability situation: %s"
+msgstr "Kalteberatasun-egoera: %s"
+
+#. module: energy_selfconsumption
+#. odoo-python
+#: code:addons/energy_selfconsumption/models/inscription.py:0
+#, python-format
+msgid "Status: %s"
+msgstr "Egoera: %s"
+
+#. module: energy_selfconsumption
+#. odoo-python
+#: code:addons/energy_selfconsumption/models/inscription.py:0
+#, python-format
+msgid "%(field)s: %(old)s → %(new)s"
+msgstr "%(field)s: %(old)s → %(new)s"
+
+#. module: energy_selfconsumption
+#: model_terms:ir.ui.view,arch_db:energy_selfconsumption.inscription_view_form
+#: model_terms:ir.ui.view,arch_db:energy_selfconsumption.inscription_view_tree
+msgid "Registration date"
+msgstr "Erregistro-data"
+
+#. module: energy_selfconsumption
+#: model_terms:ir.ui.view,arch_db:energy_selfconsumption.inscription_view_form
+msgid "Date on which the inscription is considered formally registered in the project."
+msgstr "Proiektuko inskripzioa formalki erregistratu den data."
+
+#. module: energy_selfconsumption
+#: model_terms:ir.ui.view,arch_db:energy_selfconsumption.inscription_view_form
+msgid "Change IBAN"
+msgstr "IBAN aldatu"
+
+#. module: energy_selfconsumption
+#: model_terms:ir.ui.view,arch_db:energy_selfconsumption.inscription_view_form
+msgid "Change the supply point cooperator and/or owner"
+msgstr "Hornitze-guneko bazkidea eta/edo titularra aldatu"
+
+#. module: energy_selfconsumption
+#: model_terms:ir.ui.view,arch_db:energy_selfconsumption.change_state_inscription_wizard_form_view
+msgid "If the inscription is Active, changing its agreed participation moves its state from Active to Change."
+msgstr "Inskripzioa Aktibo egoeran badago, Adostutako parte-hartzea aldatzean egoera Aktibotik Aldatu egoerara igaroko da."
 
 #. module: energy_selfconsumption
 #. odoo-python

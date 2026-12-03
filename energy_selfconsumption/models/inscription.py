@@ -47,11 +47,13 @@ class Inscription(models.Model):
         ondelete="restrict",
         string="Self-consumption Energy Project",
         check_company=True,
+        tracking=True,
         help="Self-consumption project this inscription belongs to",
     )
     supply_point_id = fields.Many2one(
         "energy_selfconsumption.supply_point",
         required=True,
+        tracking=True,
         help="Supply point associated with this inscription",
     )
 
@@ -87,6 +89,7 @@ class Inscription(models.Model):
     # Energy consumption tracking
     annual_electricity_use = fields.Float(
         string="Annual electricity use",
+        tracking=True,
         help="Estimated annual electricity consumption in kWh",
     )
 
@@ -98,8 +101,8 @@ class Inscription(models.Model):
         tracking=True,
         help="Current status of the inscription",
     )
-    accept = fields.Boolean(string="I accept bank wire transfer")
-    member = fields.Boolean(string="Member/Non-Member")
+    accept = fields.Boolean(string="I accept bank wire transfer", tracking=True)
+    member = fields.Boolean(string="Member/Non-Member", tracking=True)
 
     # Related information fields (for easy access and display)
     owner_id = fields.Many2one(
@@ -345,7 +348,7 @@ class Inscription(models.Model):
         """HTML note with the values stored when the inscription was created."""
         self.ensure_one()
         return Markup("<p>%s</p><ul>%s</ul>") % (
-            _("Inscription received with the following values:"),
+            _("Values received when the inscription was created:"),
             Markup("").join(self._received_value_lines()),
         )
 
@@ -362,18 +365,6 @@ class Inscription(models.Model):
     def _reused_values_message(self):
         """HTML note with the values stored while reusing a cancelled inscription."""
         self.ensure_one()
-        lines = self._received_value_lines()
-        lines.append(
-            self._message_line(
-                _("Agreed participation: %s"),
-                self.participation_assigned_quantity or 0.0,
-            )
-        )
-        lines.append(
-            self._message_line(
-                _("Actual participation: %s"), self.participation_real_quantity or 0.0
-            )
-        )
         return Markup("<p>%s</p><ul>%s</ul>") % (
             _(
                 "This inscription was set back to inactive from a new "
@@ -405,8 +396,24 @@ class Inscription(models.Model):
                 _("Requested participation: %s"), self.participation_quantity or 0.0
             ),
             self._message_line(
+                _("Agreed participation: %s"),
+                self.participation_assigned_quantity or 0.0,
+            ),
+            self._message_line(
+                _("Actual participation: %s"), self.participation_real_quantity or 0.0
+            ),
+            self._message_line(
                 _("Annual electricity use: %s kWh"), self.annual_electricity_use or 0.0
             ),
+            self._message_line(
+                _("Used in selfconsumption: %s"),
+                self.used_in_selfconsumption or "-",
+            ),
+            self._message_line(
+                _("Vulnerability situation: %s"),
+                self.vulnerability_situation or "-",
+            ),
+            self._message_line(_("Status: %s"), self.state or "-"),
         ]
         if self.acc_number:
             lines.append(self._message_line(_("IBAN: %s"), self.acc_number))
@@ -414,6 +421,75 @@ class Inscription(models.Model):
 
     def _message_line(self, label, value):
         return Markup("<li>%s</li>") % (Markup(label) % value)
+
+    _DELEGATED_TRACKED_FIELDS = (
+        "partner_id",
+        "project_id",
+        "effective_date",
+        "mandate_id",
+    )
+
+    def write(self, vals):
+        """Track delegated fields. They live on the parent inscription."""
+        tracked = [name for name in self._DELEGATED_TRACKED_FIELDS if name in vals]
+        before = {
+            record.id: {name: record[name] for name in tracked} for record in self
+        }
+        result = super().write(vals)
+        for record in self:
+            record._post_delegated_changes(before.get(record.id, {}))
+        return result
+
+    def _post_delegated_changes(self, previous_values):
+        lines = []
+        for field_name, previous in previous_values.items():
+            current = self[field_name]
+            if previous == current:
+                continue
+            lines.append(
+                self._message_line(
+                    _("%(field)s: %(old)s → %(new)s"),
+                    {
+                        "field": self._fields[field_name].string,
+                        "old": self._tracked_display(field_name, previous),
+                        "new": self._tracked_display(field_name, current),
+                    },
+                )
+            )
+        if not lines:
+            return
+        self.message_post(
+            body=Markup("<p>%s</p><ul>%s</ul>")
+            % (_("Changed values:"), Markup("").join(lines)),
+            subtype_xmlid="mail.mt_note",
+        )
+
+    def _tracked_display(self, field_name, value):
+        field = self._fields[field_name]
+        if field.type == "many2one":
+            return value.display_name if value else "-"
+        if value is False or value is None or value == "":
+            return "-"
+        return value
+
+    def action_change_iban(self):
+        """Open the project IBAN wizard for this inscription's project."""
+        self.ensure_one()
+        action = self.env["ir.actions.act_window"]._for_xml_id(
+            "energy_selfconsumption.button_action_set_iban_inscriptions"
+        )
+        project = self.selfconsumption_project_id
+        action["context"] = {
+            "active_id": project.id,
+            "active_ids": [project.id],
+            "active_model": "energy_selfconsumption.selfconsumption",
+        }
+        return action
+
+    def action_change_supply_point_partners(self):
+        """Open the wizard that changes the supply point cooperator or owner."""
+        self.ensure_one()
+        return self.supply_point_id.action_open_modify_wizard()
 
     # CRUD methods
     def unlink(self):

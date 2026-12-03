@@ -84,6 +84,10 @@ class SupplyPointModifyWizard(models.TransientModel):
                 body=self._justification_message(),
                 subtype_xmlid="mail.mt_note",
             )
+        if values:
+            supply_point.post_partner_changes_on_inscriptions(
+                self.original_partner_id, self.original_owner_id
+            )
         return {"type": "ir.actions.act_window_close"}
 
     def _partner_link(self, partner):
