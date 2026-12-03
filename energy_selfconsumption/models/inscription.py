@@ -340,6 +340,45 @@ class Inscription(models.Model):
     def _received_values_message(self):
         """HTML note with the values stored when the inscription was created."""
         self.ensure_one()
+        return Markup("<p>%s</p><ul>%s</ul>") % (
+            _("Inscription received with the following values:"),
+            Markup("").join(self._received_value_lines()),
+        )
+
+    def post_reused_values(self):
+        """Log the values applied when a cancelled inscription is reused."""
+        author = self.env.user.partner_id
+        for inscription in self:
+            inscription.sudo().message_post(
+                body=inscription._reused_values_message(),
+                author_id=author.id,
+                subtype_xmlid="mail.mt_note",
+            )
+
+    def _reused_values_message(self):
+        """HTML note with the values stored while reusing a cancelled inscription."""
+        self.ensure_one()
+        lines = self._received_value_lines()
+        lines.append(
+            self._message_line(
+                _("Agreed participation: %s"),
+                self.participation_assigned_quantity or 0.0,
+            )
+        )
+        lines.append(
+            self._message_line(
+                _("Actual participation: %s"), self.participation_real_quantity or 0.0
+            )
+        )
+        return Markup("<p>%s</p><ul>%s</ul>") % (
+            _(
+                "This inscription was set back to inactive from a new "
+                "registration, with the following values:"
+            ),
+            Markup("").join(lines),
+        )
+
+    def _received_value_lines(self):
         supply_point = self.supply_point_id
         lines = [
             self._message_line(
@@ -367,10 +406,7 @@ class Inscription(models.Model):
         ]
         if self.acc_number:
             lines.append(self._message_line(_("IBAN: %s"), self.acc_number))
-        return Markup("<p>%s</p><ul>%s</ul>") % (
-            _("Inscription received with the following values:"),
-            Markup("").join(lines),
-        )
+        return lines
 
     def _message_line(self, label, value):
         return Markup("<li>%s</li>") % (Markup(label) % value)
