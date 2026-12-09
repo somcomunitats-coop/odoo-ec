@@ -378,7 +378,7 @@ class Inscription(models.Model):
                 "This inscription was set back to inactive from a new "
                 "registration, with the following values:"
             ),
-            Markup("").join(lines),
+            Markup("").join(self._received_value_lines()),
         )
 
     def _received_value_lines(self):

@@ -150,7 +150,6 @@ Main functionalities:
                                         <field name="participation_quantity" readonly="1" />
                                         <field name="participation_assigned_quantity" readonly="1" />
                                         <field name="participation_real_quantity" readonly="1" />
-                                        <field name="acc_number" string="IBAN" readonly="1" />
                                     </tree>
                                 </field>
                             </page>
@@ -189,7 +188,8 @@ Main functionalities:
             <field name="model">energy_selfconsumption.supply_point</field>
             <field name="arch" type="xml">
                 <search string="Supply Points">
-                    <field name="name" />
+                    <field name="street" />
+                    <field name="city" string="Town" />
                     <field name="code" />
                     <field name="partner_id" />
                     <field name="owner_id" />

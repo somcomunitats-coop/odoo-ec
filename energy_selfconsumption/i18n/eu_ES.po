@@ -878,6 +878,7 @@ msgstr "Kontratu bakoitzerako energia kopuru pertsonalizatuak dituen CSV fitxate
 #: model:ir.model.fields,field_description:energy_selfconsumption.field_energy_selfconsumption_supply_point__code
 #: model:ir.model.fields,field_description:energy_selfconsumption.field_energy_selfconsumption_supply_point_assignation__code
 #: model:ir.model.fields,field_description:energy_selfconsumption.field_energy_selfconsumption_supply_point_assignation__supply_point_code
+#: model:ir.model.fields,field_description:energy_selfconsumption.field_energy_selfconsumption_change_state_inscription_lines_wizard__cups
 #: model_terms:ir.ui.view,arch_db:energy_selfconsumption.selfconsumption_manager_authorization_template
 #, python-format
 msgid "CUPS"
@@ -6998,3 +6999,13 @@ msgstr "CUPS hau proiektu honetarako Erkidegoko beste pertsona/erakunde bazkide 
 #, python-format
 msgid "CUPS '{cups}' already has an inscription in project '{project}'"
 msgstr "'{cups}' CUPSak badu dagoeneko inskripzio bat '{project}' proiektuan"
+
+#. module: energy_selfconsumption
+#: model_terms:ir.ui.view,arch_db:energy_selfconsumption.supply_point_search_view
+msgid "Town"
+msgstr "Udalerri"
+
+#. module: energy_selfconsumption
+#: model_terms:ir.ui.view,arch_db:energy_selfconsumption.inscription_view_form
+msgid "Access the supply point to edit these fields."
+msgstr "Hornidura-puntuan sartu eremu hauek editatzeko."

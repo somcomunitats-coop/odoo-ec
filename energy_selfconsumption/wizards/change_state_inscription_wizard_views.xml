@@ -29,6 +29,7 @@ Main functionalities:
                             <tree editable="bottom" create="0" delete="1" edit="1">
                                 <field name="change_state_inscription_wizard_id" invisible="1" />
                                 <field name="inscription_id" readonly="1" force_save="1"/>
+                                <field name="cups" readonly="1"/>
                                 <field name="state" readonly="1" force_save="1"/>
                                 <field name="participation_real_quantity" string="Agreed participation" />
                             </tree>

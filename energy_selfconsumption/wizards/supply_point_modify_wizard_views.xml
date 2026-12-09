@@ -11,6 +11,15 @@
                     <field name="show_owner_warning" invisible="1" />
                     <field name="original_partner_id" invisible="1" />
                     <field name="original_owner_id" invisible="1" />
+                    <field name="cooperator_partner_ids" invisible="1" />
+                    <field name="supply_point_id" invisible="1" />
+                    <group>
+                        <field
+                            name="partner_id"
+                            options="{'no_create': True}"
+                            domain="[('id', 'in', cooperator_partner_ids)]"
+                        />
+                    </group>
                     <div
                         class="alert alert-warning"
                         role="alert"
@@ -19,17 +28,7 @@
                         ATTENTION: If the Supply Point is linked to the active distribution table, changing the cooperator person or entity means the current fee invoicing contract related to this Supply Point must be modified to link it to the new cooperator.
                     </div>
                     <group>
-                        <field name="supply_point_id" invisible="1" />
-                        <field name="partner_id" options="{'no_create': True}" />
-                        <field
-                            name="owner_id"
-                            options="{'no_create': True}"
-                            domain="['|', ('member', '=', False), ('id', '=', partner_id)]"
-                        />
-                        <field
-                            name="justification"
-                            placeholder="Free text field in case you want to record the reason for the change for historical traceability. It is not mandatory."
-                        />
+                        <field name="owner_id" options="{'no_create': True}" />
                     </group>
                     <div
                         class="alert alert-warning"
@@ -38,6 +37,12 @@
                     >
                         ATTENTION: If the Supply Point is linked to the active distribution table, changing the owner person or entity may mean the representation documents and the project distribution agreement have to be submitted again to the distributor.
                     </div>
+                    <group>
+                        <field
+                            name="justification"
+                            placeholder="Free text field in case you want to record the reason for the change for historical traceability. It is not mandatory."
+                        />
+                    </group>
                     <footer>
                         <button
                             name="action_confirm"

@@ -38,12 +38,36 @@ class SupplyPointModifyWizard(models.TransientModel):
         readonly=True,
     )
     justification = fields.Text(string="Change justification")
+    cooperator_partner_ids = fields.Many2many(
+        "res.partner",
+        compute="_compute_cooperator_partner_ids",
+        string="Allowed cooperators",
+    )
     show_partner_warning = fields.Boolean(
         compute="_compute_change_warnings",
     )
     show_owner_warning = fields.Boolean(
         compute="_compute_change_warnings",
     )
+
+    @api.depends("supply_point_id", "supply_point_id.company_id")
+    def _compute_cooperator_partner_ids(self):
+        """Effective members and invited members of the supply point company."""
+        membership_model = self.env["cooperative.membership"].sudo()
+        for wizard in self:
+            company = wizard.supply_point_id.company_id
+            if not company:
+                wizard.cooperator_partner_ids = self.env["res.partner"]
+                continue
+            memberships = membership_model.search(
+                [
+                    ("company_id", "=", company.id),
+                    "|",
+                    ("member", "=", True),
+                    ("effective_invited", "=", True),
+                ]
+            )
+            wizard.cooperator_partner_ids = memberships.partner_id
 
     @api.depends(
         "partner_id",

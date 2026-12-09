@@ -879,6 +879,7 @@ msgstr "Fitxer CSV amb quantitats d'energia personalitzades per contracte"
 #: model:ir.model.fields,field_description:energy_selfconsumption.field_energy_selfconsumption_supply_point__code
 #: model:ir.model.fields,field_description:energy_selfconsumption.field_energy_selfconsumption_supply_point_assignation__code
 #: model:ir.model.fields,field_description:energy_selfconsumption.field_energy_selfconsumption_supply_point_assignation__supply_point_code
+#: model:ir.model.fields,field_description:energy_selfconsumption.field_energy_selfconsumption_change_state_inscription_lines_wizard__cups
 #: model_terms:ir.ui.view,arch_db:energy_selfconsumption.selfconsumption_manager_authorization_template
 #, python-format
 msgid "CUPS"
@@ -7007,3 +7008,13 @@ msgstr "Aquest CUPS ja consta com a vinculat a una altra persona/entitat sòcia 
 #, python-format
 msgid "CUPS '{cups}' already has an inscription in project '{project}'"
 msgstr "El CUPS '{cups}' ja té una inscripció al projecte '{project}'"
+
+#. module: energy_selfconsumption
+#: model_terms:ir.ui.view,arch_db:energy_selfconsumption.supply_point_search_view
+msgid "Town"
+msgstr "Municipi"
+
+#. module: energy_selfconsumption
+#: model_terms:ir.ui.view,arch_db:energy_selfconsumption.inscription_view_form
+msgid "Access the supply point to edit these fields."
+msgstr "Accedir al Punt de subministrament per editar aquests camps"

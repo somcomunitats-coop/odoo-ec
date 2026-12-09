@@ -182,3 +182,92 @@ class TestCreateInscriptionCups(TransactionCase):
         self.assertEqual(
             self.service._latest_cancelled_inscription(project, code), inscription
         )
+
+    def _submit_cancelled_form(self, inscription, partner):
+        """Send the public form again for a cancelled inscription."""
+        inscription.write({"state": "cancelled"})
+        inscription.supply_point_id.write({"active": False})
+        values = self._values(inscription.code)
+        values["inscription_partner_id_vat"] = partner.vat or "ESX0000000X"
+        values["supplypoint_owner_id_vat"] = partner.vat or "ESX0000000X"
+        service_model = type(self.service)
+        with patch.object(
+            service_model, "prepare_inscription_values", return_value=False
+        ), patch.object(
+            service_model, "resolve_inscription_partner", return_value=partner
+        ), patch.object(
+            service_model, "_get_owner", return_value=partner
+        ), patch.object(
+            service_model,
+            "_get_participation",
+            return_value=inscription.participation_id,
+        ), patch.object(
+            service_model, "_create_bank_mandate", return_value=(False, False)
+        ):
+            return self.service.create_inscription(
+                values, inscription.selfconsumption_project_id
+            )
+
+    def test_cancelled_form_reuses_the_inscription_and_supply_point(self):
+        inscription = self._demo_inscription()
+        if not inscription:
+            self.skipTest("No inscription is available")
+        supply_point = inscription.supply_point_id
+        project = inscription.selfconsumption_project_id
+        code = inscription.code
+        supply_point_model = self.env[
+            "energy_selfconsumption.supply_point"
+        ].with_context(active_test=False)
+        before_ids = supply_point_model.search(
+            [("code", "=", code), ("company_id", "=", project.company_id.id)]
+        ).ids
+        inscription_count = len(project.inscription_ids)
+        partner = inscription.partner_id
+
+        error, message = self._submit_cancelled_form(inscription, partner)
+
+        self.assertFalse(error, message)
+        self.assertEqual(inscription.state, "inactive")
+        self.assertEqual(inscription.partner_id, partner)
+        self.assertEqual(inscription.supply_point_id, supply_point)
+        self.assertEqual(inscription.participation_real_quantity, 0.0)
+        self.assertTrue(supply_point.active)
+        self.assertEqual(supply_point.partner_id, partner)
+        after_ids = supply_point_model.search(
+            [("code", "=", code), ("company_id", "=", project.company_id.id)]
+        ).ids
+        self.assertEqual(after_ids, before_ids)
+        self.assertEqual(len(project.inscription_ids), inscription_count)
+
+    def test_cancelled_form_reuses_records_for_another_cooperator(self):
+        inscription = self._demo_inscription()
+        if not inscription:
+            self.skipTest("No inscription is available")
+        other = self.env["res.partner"].search(
+            [("id", "!=", inscription.partner_id.id), ("vat", "!=", False)],
+            limit=1,
+        )
+        if not other:
+            self.skipTest("No second partner is available")
+        supply_point = inscription.supply_point_id
+        project = inscription.selfconsumption_project_id
+        code = inscription.code
+        supply_point_model = self.env[
+            "energy_selfconsumption.supply_point"
+        ].with_context(active_test=False)
+        before_ids = supply_point_model.search(
+            [("code", "=", code), ("company_id", "=", project.company_id.id)]
+        ).ids
+
+        error, message = self._submit_cancelled_form(inscription, other)
+
+        self.assertFalse(error, message)
+        self.assertEqual(inscription.state, "inactive")
+        self.assertEqual(inscription.partner_id, other)
+        self.assertEqual(inscription.supply_point_id, supply_point)
+        self.assertEqual(supply_point.partner_id, other)
+        self.assertEqual(supply_point.owner_id, other)
+        after_ids = supply_point_model.search(
+            [("code", "=", code), ("company_id", "=", project.company_id.id)]
+        ).ids
+        self.assertEqual(after_ids, before_ids)

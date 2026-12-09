@@ -317,6 +317,13 @@ class CreateInscription(models.AbstractModel):
             vals = self._prepare_supply_point_values(
                 values, project, partner, owner, tariff, country, state
             )
+            # Keep the stored address when the form has no country or state.
+            # Writing False would violate the required columns and roll back
+            # the whole registration.
+            if not vals.get("country_id"):
+                vals.pop("country_id", None)
+            if not vals.get("state_id"):
+                vals.pop("state_id", None)
             vals["active"] = True
 
             supply_point.sudo().write(vals)
@@ -348,11 +355,9 @@ class CreateInscription(models.AbstractModel):
         if cups_error:
             return True, cups_error
 
-        # Search for existing supply point
-        supply_point = (
-            self.env["energy_selfconsumption.supply_point"]
-            .sudo()
-            .search([("code", "=", values["supplypoint_cups"])])
+        # Reuse the supply point of this CUPS, including an archived one.
+        supply_point = self._find_supply_point(
+            values["supplypoint_cups"], project, reuse_inscription
         )
 
         # Create or update supply point. Keep the previous cooperator and
@@ -492,6 +497,30 @@ class CreateInscription(models.AbstractModel):
                 return False, message
         except ValidationError as error:
             return True, error.args[0]
+
+    def _find_supply_point(self, cups, project, reuse_inscription):
+        """Return the supply point of this CUPS in the project company.
+
+        A cancelled inscription keeps its supply point. The form updates that
+        record instead of creating another one with the same CUPS. Archived
+        supply points are included.
+        """
+        supply_point = reuse_inscription.supply_point_id if reuse_inscription else False
+        if supply_point and supply_point.code == cups:
+            return supply_point
+        return (
+            self.env["energy_selfconsumption.supply_point"]
+            .sudo()
+            .with_context(active_test=False)
+            .search(
+                [
+                    ("code", "=", cups),
+                    ("company_id", "=", project.company_id.id),
+                ],
+                order="active desc, id asc",
+                limit=1,
+            )
+        )
 
     def _cups_validation_error(self, code):
         """Return an error message when the CUPS checksum or format is invalid."""
@@ -868,6 +897,13 @@ class CreateInscription(models.AbstractModel):
         Requested and agreed participation take the quantity of this
         registration. Actual participation goes back to zero.
         """
+        # Delegated fields are written one by one. Clear a mandate that
+        # belongs to the previous cooperator before the partner changes,
+        # otherwise the parent constraint rejects the write.
+        if inscription.mandate_id and (
+            not mandate or inscription.mandate_id.partner_id != partner
+        ):
+            inscription.sudo().write({"mandate_id": False})
         inscription.sudo().write(
             {
                 "project_id": project.project_id.id,
