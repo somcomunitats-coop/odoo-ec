@@ -183,9 +183,9 @@ class TestCreateInscriptionCups(TransactionCase):
             self.service._latest_cancelled_inscription(project, code), inscription
         )
 
-    def _submit_cancelled_form(self, inscription, partner):
-        """Send the public form again for a cancelled inscription."""
-        inscription.write({"state": "cancelled"})
+    def _submit_form(self, inscription, partner, state="cancelled"):
+        """Send the public form again for an existing inscription."""
+        inscription.write({"state": state})
         inscription.supply_point_id.write({"active": False})
         values = self._values(inscription.code)
         values["inscription_partner_id_vat"] = partner.vat or "ESX0000000X"
@@ -224,7 +224,7 @@ class TestCreateInscriptionCups(TransactionCase):
         inscription_count = len(project.inscription_ids)
         partner = inscription.partner_id
 
-        error, message = self._submit_cancelled_form(inscription, partner)
+        error, message = self._submit_form(inscription, partner)
 
         self.assertFalse(error, message)
         self.assertEqual(inscription.state, "inactive")
@@ -259,7 +259,7 @@ class TestCreateInscriptionCups(TransactionCase):
             [("code", "=", code), ("company_id", "=", project.company_id.id)]
         ).ids
 
-        error, message = self._submit_cancelled_form(inscription, other)
+        error, message = self._submit_form(inscription, other)
 
         self.assertFalse(error, message)
         self.assertEqual(inscription.state, "inactive")
@@ -271,3 +271,21 @@ class TestCreateInscriptionCups(TransactionCase):
             [("code", "=", code), ("company_id", "=", project.company_id.id)]
         ).ids
         self.assertEqual(after_ids, before_ids)
+
+    def test_non_cancelled_form_is_rejected_and_creates_nothing(self):
+        inscription = self._demo_inscription()
+        if not inscription:
+            self.skipTest("No inscription is available")
+        project = inscription.selfconsumption_project_id
+        partner = inscription.partner_id
+        expected = (
+            "Partner with VAT {vat} is already registered in project {code}"
+        ).format(vat=partner.vat, code=project.code)
+
+        for state in ("inactive", "active", "change"):
+            inscription_count = len(project.inscription_ids)
+            error, message = self._submit_form(inscription, partner, state=state)
+            self.assertTrue(error)
+            self.assertEqual(str(message), expected)
+            self.assertEqual(inscription.state, state)
+            self.assertEqual(len(project.inscription_ids), inscription_count)

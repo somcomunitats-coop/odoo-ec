@@ -175,14 +175,17 @@ class Inscription(models.Model):
     def _check_unique_inscription_per_cups(self):
         """Allow one inscription per project and CUPS, whichever the cooperator.
 
-        One cooperator may register several CUPS. Two cooperators may not
-        share the same CUPS in the same project, including cancelled rows.
-        A cancelled row is reused instead of inserting another one.
+        One cooperator may register several CUPS. The same CUPS cannot have a
+        second inscription in the project, including an inactive or cancelled
+        row. A cancelled row is updated instead of inserting another one.
         """
         for record in self:
             if not record.selfconsumption_project_id or not record.supply_point_id:
                 continue
-            existing_inscription = self.search(
+            cups = "".join((record.supply_point_id.code or "").split()).upper()
+            if not cups:
+                continue
+            candidates = self.sudo().search(
                 [
                     ("id", "!=", record.id),
                     (
@@ -190,10 +193,15 @@ class Inscription(models.Model):
                         "=",
                         record.selfconsumption_project_id.id,
                     ),
-                    ("supply_point_id", "=", record.supply_point_id.id),
-                ],
-                limit=1,
+                    ("supply_point_id.code", "ilike", cups),
+                ]
             )
+            existing_inscription = candidates.filtered(
+                lambda inscription: "".join(
+                    (inscription.supply_point_id.code or "").split()
+                ).upper()
+                == cups
+            )[:1]
             if existing_inscription:
                 raise ValidationError(
                     _(

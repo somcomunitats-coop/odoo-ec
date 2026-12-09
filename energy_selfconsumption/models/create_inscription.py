@@ -456,9 +456,10 @@ class CreateInscription(models.AbstractModel):
         if cups_error:
             return True, cups_error
 
-        # A non-cancelled inscription for this cooperator, CUPS and project
-        # still blocks the registration. A cancelled one is reused below.
-        cups = values["supplypoint_cups"]
+        # Any non-cancelled inscription for this CUPS and project blocks a
+        # second row, including an inactive one. Only a cancelled row is reused.
+        cups = self._normalize_cups(values.get("supplypoint_cups"))
+        values["supplypoint_cups"] = cups
         if partner and self._is_partner_already_registered(project, partner, cups):
             return True, _(
                 "Partner with VAT {vat} is already registered in project {code}"
@@ -506,21 +507,25 @@ class CreateInscription(models.AbstractModel):
         supply points are included.
         """
         supply_point = reuse_inscription.supply_point_id if reuse_inscription else False
-        if supply_point and supply_point.code == cups:
+        if supply_point and self._normalize_cups(
+            supply_point.code
+        ) == self._normalize_cups(cups):
             return supply_point
-        return (
+        normalized = self._normalize_cups(cups)
+        supply_points = (
             self.env["energy_selfconsumption.supply_point"]
             .sudo()
             .with_context(active_test=False)
             .search(
                 [
-                    ("code", "=", cups),
                     ("company_id", "=", project.company_id.id),
+                    ("code", "ilike", normalized),
                 ],
                 order="active desc, id asc",
-                limit=1,
             )
+            .filtered(lambda point: self._normalize_cups(point.code) == normalized)
         )
+        return supply_points[:1]
 
     def _cups_validation_error(self, code):
         """Return an error message when the CUPS checksum or format is invalid."""
@@ -769,6 +774,10 @@ class CreateInscription(models.AbstractModel):
         )
         return datetime.strptime(mandate_auth_date, date_format).date()
 
+    def _normalize_cups(self, code):
+        """Compare CUPS without spaces or letter-case differences."""
+        return "".join((code or "").split()).upper()
+
     def _is_partner_already_registered(self, project, partner, code):
         """True when this cooperator already has a non-cancelled inscription."""
         return bool(
@@ -793,8 +802,27 @@ class CreateInscription(models.AbstractModel):
         )
 
     def _project_cups_inscriptions(self, project, code):
-        return project.inscription_ids.filtered(
-            lambda inscription: inscription.code == code
+        """Inscriptions of this project whose supply point has this CUPS.
+
+        The search is sudo and includes archived supply points, so the public
+        form cannot miss an inactive inscription and create a second one.
+        """
+        normalized = self._normalize_cups(code)
+        if not project or not normalized:
+            return self.env["energy_selfconsumption.inscription_selfconsumption"]
+        inscriptions = (
+            self.env["energy_selfconsumption.inscription_selfconsumption"]
+            .sudo()
+            .with_context(active_test=False)
+            .search(
+                [
+                    ("selfconsumption_project_id", "=", project.id),
+                    ("supply_point_id.code", "ilike", normalized),
+                ]
+            )
+        )
+        return inscriptions.filtered(
+            lambda inscription: self._normalize_cups(inscription.code) == normalized
         )
 
     def _latest_cancelled_inscription(self, project, code):
