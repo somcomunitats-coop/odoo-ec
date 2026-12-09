@@ -80,6 +80,14 @@ class DistributionTable(models.Model):
         store=False,
         help="Indicates if the sum of coefficients equals 1.0 (for fixed type)",
     )
+    member_count = fields.Integer(
+        compute="_compute_partner_counts",
+        help="Number of distinct cooperators on this distribution table",
+    )
+    owner_count = fields.Integer(
+        compute="_compute_partner_counts",
+        help="Number of distinct owners on this distribution table",
+    )
 
     # Date tracking
     date_start = fields.Date(
@@ -150,6 +158,43 @@ class DistributionTable(models.Model):
             else:
                 # Hourly tables are always considered valid
                 record.coefficient_is_valid = True
+
+    @api.depends(
+        "supply_point_assignation_ids.supply_point_id.partner_id",
+        "supply_point_assignation_ids.supply_point_id.owner_id",
+    )
+    def _compute_partner_counts(self):
+        """Count each cooperator and each owner once, even with several CUPS."""
+        for record in self:
+            supply_points = record.supply_point_assignation_ids.supply_point_id
+            record.member_count = len(supply_points.partner_id)
+            record.owner_count = len(supply_points.owner_id)
+
+    def action_open_members(self):
+        """Open the distinct cooperators of the supply points on this table."""
+        self.ensure_one()
+        return self._open_assignation_partners(
+            self.supply_point_assignation_ids.supply_point_id.partner_id,
+            _("Cooperators"),
+        )
+
+    def action_open_owners(self):
+        """Open the distinct owners of the supply points on this table."""
+        self.ensure_one()
+        return self._open_assignation_partners(
+            self.supply_point_assignation_ids.supply_point_id.owner_id,
+            _("Owners"),
+        )
+
+    def _open_assignation_partners(self, partners, name):
+        return {
+            "type": "ir.actions.act_window",
+            "name": name,
+            "res_model": "res.partner",
+            "view_mode": "tree,form",
+            "domain": [("id", "in", partners.ids)],
+            "context": {"create": False},
+        }
 
     # Validation constraints
     @api.constrains("supply_point_assignation_ids")

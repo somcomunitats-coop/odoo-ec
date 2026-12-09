@@ -1087,7 +1087,7 @@ msgstr "Banaketa taula sortzeko zerbitzua"
 #: model:ir.actions.act_window,name:energy_selfconsumption.button_action_change_distribution_table_import_wizard
 #: model_terms:ir.ui.view,arch_db:energy_selfconsumption.selfconsumption_form_view
 msgid "Change distribution table"
-msgstr "Banaketa-taula aldatu"
+msgstr "SORTU BANAKETA-TAULA"
 
 #. module: energy_selfconsumption
 #: model:ir.actions.act_window,name:energy_selfconsumption.change_state_inscription_wizard_action
@@ -1099,7 +1099,7 @@ msgstr "Adostutako ekarpena aldatu"
 #. module: energy_selfconsumption
 #: model_terms:ir.ui.view,arch_db:energy_selfconsumption.view_change_distribution_table_import_wizard_form
 msgid "Change_distribution_table_import_wizard"
-msgstr "Aldatu banaketa-taula"
+msgstr "SORTU BANAKETA-TAULA"
 
 #. module: energy_selfconsumption
 #: model_terms:ir.ui.view,arch_db:energy_selfconsumption.inscription_search_view
@@ -1396,7 +1396,7 @@ msgstr "Kooperatzaileak autokontsumo proiektuan harpidetu zuen"
 #: model:ir.actions.act_window,name:energy_selfconsumption.action_partner_cooperator_form
 #: model:ir.ui.menu,name:energy_selfconsumption.res_partner_cooperators_menu
 msgid "Cooperators"
-msgstr "Kooperadore"
+msgstr "Bazkideak"
 
 #. module: energy_selfconsumption
 #: model:ir.model.fields,field_description:energy_selfconsumption.field_energy_selfconsumption_selfconsumption__country_id
@@ -1644,7 +1644,7 @@ msgstr "Banaketa-taula ezarriko den auto-kontsumo proiektua"
 #: code:addons/energy_selfconsumption/models/selfconsumption.py:0
 #: model_terms:ir.ui.view,arch_db:energy_selfconsumption.set_new_distribution_table_wizard_form_view
 msgid "Set New Distribution Table"
-msgstr "Banaketa-taula berria ezarri"
+msgstr "TAULA AKTIBO ERREALA BERRITZEA"
 
 #. module: energy_selfconsumption
 #: model:ir.model,name:energy_selfconsumption.model_energy_selfconsumption_set_new_distribution_table_wizard
@@ -5126,7 +5126,7 @@ msgstr "IBAN ezarri izen-emateentzat"
 #: model_terms:ir.ui.view,arch_db:energy_selfconsumption.selfconsumption_form_view
 #: model_terms:ir.ui.view,arch_db:energy_selfconsumption.set_new_distribution_table_wizard_form_view
 msgid "Set new distribution table"
-msgstr "Banaketa taula berria ezarri"
+msgstr "TAULA AKTIBO ERREALA BERRITZEA"
 
 #. module: energy_selfconsumption
 #: model_terms:ir.ui.view,arch_db:energy_selfconsumption.view_set_iban_inscriptions_form
@@ -7004,3 +7004,36 @@ msgstr "'{cups}' CUPSak badu dagoeneko inskripzio bat '{project}' proiektuan"
 #: model_terms:ir.ui.view,arch_db:energy_selfconsumption.supply_point_search_view
 msgid "Town"
 msgstr "Udalerri"
+
+#. module: energy_selfconsumption
+#: model_terms:ir.ui.view,arch_db:energy_selfconsumption.view_change_distribution_table_import_wizard_form
+msgid "Agreed participation"
+msgstr "Adostutako partaidetza"
+
+#. module: energy_selfconsumption
+#. odoo-python
+#: code:addons/energy_selfconsumption/wizards/distribution_table_import_wizard.py:0
+#, python-format
+msgid "Row {row}, not imported: there is no supply point linked to this CUPS in this energy community: {cups}"
+msgstr "{row}. errenkada, ez da inportatu: Energia Erkidego honetan ez dago CUPS honi lotutako hornidura-punturik: {cups}"
+
+#. module: energy_selfconsumption
+#. odoo-python
+#: code:addons/energy_selfconsumption/wizards/distribution_table_import_wizard.py:0
+#, python-format
+msgid "Row {row}, not imported: the supply point linked to this CUPS has no inscription: {cups}"
+msgstr "{row}. errenkada, ez da inportatu: CUPS honi lotutako hornidura-puntuak ez du izen-ematerik: {cups}"
+
+#. module: energy_selfconsumption
+#. odoo-python
+#: code:addons/energy_selfconsumption/wizards/distribution_table_import_wizard.py:0
+#, python-format
+msgid "Row {row}, not imported: a record for this CUPS {cups} and coefficient already exists in the table"
+msgstr "{row}. errenkada, inportatu gabea: taulan badago CUPS honetarako erregistro bat {cups} eta koefizientea"
+
+#. module: energy_selfconsumption
+#. odoo-python
+#: code:addons/energy_selfconsumption/wizards/distribution_table_import_wizard.py:0
+#, python-format
+msgid "Row {row}: the coefficient for CUPS {cups} has been updated"
+msgstr "{row}. errenkada: {cups}(e)rako koefizientea eguneratu da"

@@ -1146,7 +1146,7 @@ msgstr "Servicio para generar la tabla de distribución"
 #: model:ir.actions.act_window,name:energy_selfconsumption.button_action_change_distribution_table_import_wizard
 #: model_terms:ir.ui.view,arch_db:energy_selfconsumption.selfconsumption_form_view
 msgid "Change distribution table"
-msgstr "Cambiar tabla de distribución"
+msgstr "GENERAR TABLA DISTRIBUCIÓN"
 
 #. module: energy_selfconsumption
 #: model:ir.actions.act_window,name:energy_selfconsumption.change_state_inscription_wizard_action
@@ -1158,7 +1158,7 @@ msgstr "Cambiar aportación acordada"
 #. module: energy_selfconsumption
 #: model_terms:ir.ui.view,arch_db:energy_selfconsumption.view_change_distribution_table_import_wizard_form
 msgid "Change_distribution_table_import_wizard"
-msgstr "Cambiar tabla de distribución"
+msgstr "GENERAR TABLA DISTRIBUCIÓN"
 
 #. module: energy_selfconsumption
 #: model_terms:ir.ui.view,arch_db:energy_selfconsumption.inscription_search_view
@@ -1457,7 +1457,7 @@ msgstr "Socio suscrito al proyecto de autoconsumo"
 #: model:ir.actions.act_window,name:energy_selfconsumption.action_partner_cooperator_form
 #: model:ir.ui.menu,name:energy_selfconsumption.res_partner_cooperators_menu
 msgid "Cooperators"
-msgstr "Cooperadores"
+msgstr "Socias"
 
 #. module: energy_selfconsumption
 #: model:ir.model.fields,field_description:energy_selfconsumption.field_energy_selfconsumption_selfconsumption__country_id
@@ -1705,7 +1705,7 @@ msgstr "Proyecto de autoconsumo donde se establecerá la tabla de distribución"
 #: code:addons/energy_selfconsumption/models/selfconsumption.py:0
 #: model_terms:ir.ui.view,arch_db:energy_selfconsumption.set_new_distribution_table_wizard_form_view
 msgid "Set New Distribution Table"
-msgstr "Establecer nueva tabla de distribución"
+msgstr "REEMPLAZAR TABLA ACTIVA ACTUAL"
 
 #. module: energy_selfconsumption
 #: model:ir.model,name:energy_selfconsumption.model_energy_selfconsumption_set_new_distribution_table_wizard
@@ -5189,7 +5189,7 @@ msgstr "Establecer IBAN para las inscripciones"
 #: model_terms:ir.ui.view,arch_db:energy_selfconsumption.selfconsumption_form_view
 #: model_terms:ir.ui.view,arch_db:energy_selfconsumption.set_new_distribution_table_wizard_form_view
 msgid "Set new distribution table"
-msgstr "Establecer nueva tabla de distribución"
+msgstr "REEMPLAZAR TABLA ACTIVA ACTUAL"
 
 #. module: energy_selfconsumption
 #: model_terms:ir.ui.view,arch_db:energy_selfconsumption.view_set_iban_inscriptions_form
@@ -7071,3 +7071,36 @@ msgstr "El CUPS '{cups}' ya tiene una inscripción en el proyecto '{project}'"
 #: model_terms:ir.ui.view,arch_db:energy_selfconsumption.supply_point_search_view
 msgid "Town"
 msgstr "Población"
+
+#. module: energy_selfconsumption
+#: model_terms:ir.ui.view,arch_db:energy_selfconsumption.view_change_distribution_table_import_wizard_form
+msgid "Agreed participation"
+msgstr "Participación acordada"
+
+#. module: energy_selfconsumption
+#. odoo-python
+#: code:addons/energy_selfconsumption/wizards/distribution_table_import_wizard.py:0
+#, python-format
+msgid "Row {row}, not imported: there is no supply point linked to this CUPS in this energy community: {cups}"
+msgstr "Fila {row}, no importada: no existe en esta Comunidad Energética ningún Punto de suministro vinculado a este CUPS: {cups}"
+
+#. module: energy_selfconsumption
+#. odoo-python
+#: code:addons/energy_selfconsumption/wizards/distribution_table_import_wizard.py:0
+#, python-format
+msgid "Row {row}, not imported: the supply point linked to this CUPS has no inscription: {cups}"
+msgstr "Fila {row}, no importada: el Punto de suministro vinculado a este CUPS: {cups} carece de inscripción."
+
+#. module: energy_selfconsumption
+#. odoo-python
+#: code:addons/energy_selfconsumption/wizards/distribution_table_import_wizard.py:0
+#, python-format
+msgid "Row {row}, not imported: a record for this CUPS {cups} and coefficient already exists in the table"
+msgstr "Fila {row}, no importada: ya existe en la tabla un registro para este CUPS {cups} y coeficiente"
+
+#. module: energy_selfconsumption
+#. odoo-python
+#: code:addons/energy_selfconsumption/wizards/distribution_table_import_wizard.py:0
+#, python-format
+msgid "Row {row}: the coefficient for CUPS {cups} has been updated"
+msgstr "Fila {row}: Se ha actualizado el coeficiente para el CUPS {cups}"

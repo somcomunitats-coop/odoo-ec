@@ -6852,3 +6852,36 @@ msgstr ""
 #: model_terms:ir.ui.view,arch_db:energy_selfconsumption.supply_point_search_view
 msgid "Town"
 msgstr ""
+
+#. module: energy_selfconsumption
+#: model_terms:ir.ui.view,arch_db:energy_selfconsumption.view_change_distribution_table_import_wizard_form
+msgid "Agreed participation"
+msgstr ""
+
+#. module: energy_selfconsumption
+#. odoo-python
+#: code:addons/energy_selfconsumption/wizards/distribution_table_import_wizard.py:0
+#, python-format
+msgid "Row {row}, not imported: there is no supply point linked to this CUPS in this energy community: {cups}"
+msgstr ""
+
+#. module: energy_selfconsumption
+#. odoo-python
+#: code:addons/energy_selfconsumption/wizards/distribution_table_import_wizard.py:0
+#, python-format
+msgid "Row {row}, not imported: the supply point linked to this CUPS has no inscription: {cups}"
+msgstr ""
+
+#. module: energy_selfconsumption
+#. odoo-python
+#: code:addons/energy_selfconsumption/wizards/distribution_table_import_wizard.py:0
+#, python-format
+msgid "Row {row}, not imported: a record for this CUPS {cups} and coefficient already exists in the table"
+msgstr ""
+
+#. module: energy_selfconsumption
+#. odoo-python
+#: code:addons/energy_selfconsumption/wizards/distribution_table_import_wizard.py:0
+#, python-format
+msgid "Row {row}: the coefficient for CUPS {cups} has been updated"
+msgstr ""

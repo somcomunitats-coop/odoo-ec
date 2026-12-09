@@ -5,11 +5,13 @@ from io import StringIO
 from odoo import models
 
 from ..config import (
-    CSV_DELIMITER,
     CSV_QUOTE_CHAR,
     DISTRIBUTION_TYPE_FIXED,
     DISTRIBUTION_TYPE_HOURLY,
 )
+
+# The downloaded import template uses a semicolon so coefficients can keep a decimal comma.
+DISTRIBUTION_TABLE_TEMPLATE_DELIMITER = ";"
 
 # Constants for CSV report generation
 COEFFICIENT_DECIMAL_PLACES = 6
@@ -237,7 +239,7 @@ class DistributionTableCSV(models.AbstractModel):
             options["fieldnames"] = ["hour"] + list_cups
 
         # Set CSV formatting options
-        options["delimiter"] = CSV_DELIMITER
+        options["delimiter"] = DISTRIBUTION_TABLE_TEMPLATE_DELIMITER
         options["quotechar"] = CSV_QUOTE_CHAR
 
         return options

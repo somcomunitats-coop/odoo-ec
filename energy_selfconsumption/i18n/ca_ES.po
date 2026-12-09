@@ -1088,7 +1088,7 @@ msgstr "Servei per generar taula de distribució"
 #: model:ir.actions.act_window,name:energy_selfconsumption.button_action_change_distribution_table_import_wizard
 #: model_terms:ir.ui.view,arch_db:energy_selfconsumption.selfconsumption_form_view
 msgid "Change distribution table"
-msgstr "Canviar taula de distribució"
+msgstr "GENERAR TAULA DISTRIBUCIÓ"
 
 #. module: energy_selfconsumption
 #: model:ir.actions.act_window,name:energy_selfconsumption.change_state_inscription_wizard_action
@@ -1100,7 +1100,7 @@ msgstr "Canviar aportació acordada"
 #. module: energy_selfconsumption
 #: model_terms:ir.ui.view,arch_db:energy_selfconsumption.view_change_distribution_table_import_wizard_form
 msgid "Change_distribution_table_import_wizard"
-msgstr "Canvia la taula de distribució"
+msgstr "GENERAR TAULA DISTRIBUCIÓ"
 
 #. module: energy_selfconsumption
 #: model_terms:ir.ui.view,arch_db:energy_selfconsumption.inscription_search_view
@@ -1399,7 +1399,7 @@ msgstr "Soci subscrit al projecte d'autoconsum"
 #: model:ir.actions.act_window,name:energy_selfconsumption.action_partner_cooperator_form
 #: model:ir.ui.menu,name:energy_selfconsumption.res_partner_cooperators_menu
 msgid "Cooperators"
-msgstr "Socis"
+msgstr "Sòcies"
 
 #. module: energy_selfconsumption
 #: model:ir.model.fields,field_description:energy_selfconsumption.field_energy_selfconsumption_selfconsumption__country_id
@@ -1647,7 +1647,7 @@ msgstr "Projecte d'autoconsum on s'establirà la taula de distribució"
 #: code:addons/energy_selfconsumption/models/selfconsumption.py:0
 #: model_terms:ir.ui.view,arch_db:energy_selfconsumption.set_new_distribution_table_wizard_form_view
 msgid "Set New Distribution Table"
-msgstr "Establir nova taula de distribució"
+msgstr "REEMPLAÇAR TAULA ACTIVA ACTUAL"
 
 #. module: energy_selfconsumption
 #: model:ir.model,name:energy_selfconsumption.model_energy_selfconsumption_set_new_distribution_table_wizard
@@ -5131,7 +5131,7 @@ msgstr "Establir IBAN per a les inscripcions"
 #: model_terms:ir.ui.view,arch_db:energy_selfconsumption.selfconsumption_form_view
 #: model_terms:ir.ui.view,arch_db:energy_selfconsumption.set_new_distribution_table_wizard_form_view
 msgid "Set new distribution table"
-msgstr "Establir nova taula de distribució"
+msgstr "REEMPLAÇAR TAULA ACTIVA ACTUAL"
 
 #. module: energy_selfconsumption
 #: model_terms:ir.ui.view,arch_db:energy_selfconsumption.view_set_iban_inscriptions_form
@@ -7013,3 +7013,36 @@ msgstr "El CUPS '{cups}' ja té una inscripció al projecte '{project}'"
 #: model_terms:ir.ui.view,arch_db:energy_selfconsumption.supply_point_search_view
 msgid "Town"
 msgstr "Municipi"
+
+#. module: energy_selfconsumption
+#: model_terms:ir.ui.view,arch_db:energy_selfconsumption.view_change_distribution_table_import_wizard_form
+msgid "Agreed participation"
+msgstr "Participació acordada"
+
+#. module: energy_selfconsumption
+#. odoo-python
+#: code:addons/energy_selfconsumption/wizards/distribution_table_import_wizard.py:0
+#, python-format
+msgid "Row {row}, not imported: there is no supply point linked to this CUPS in this energy community: {cups}"
+msgstr "Fila {row}, no importada: no existeix en aquesta Comunitat Energètica cap Punt de subministrament vinculat a aquest CUPS: {cups}"
+
+#. module: energy_selfconsumption
+#. odoo-python
+#: code:addons/energy_selfconsumption/wizards/distribution_table_import_wizard.py:0
+#, python-format
+msgid "Row {row}, not imported: the supply point linked to this CUPS has no inscription: {cups}"
+msgstr "Fila {row}, no importada: el Punt de subministrament vinculat a aquest CUPS: {cups} no té inscripció."
+
+#. module: energy_selfconsumption
+#. odoo-python
+#: code:addons/energy_selfconsumption/wizards/distribution_table_import_wizard.py:0
+#, python-format
+msgid "Row {row}, not imported: a record for this CUPS {cups} and coefficient already exists in the table"
+msgstr "Fila {row}, no importada: ja existeix a la taula un registre per aquest CUPS {cups} i coeficient"
+
+#. module: energy_selfconsumption
+#. odoo-python
+#: code:addons/energy_selfconsumption/wizards/distribution_table_import_wizard.py:0
+#, python-format
+msgid "Row {row}: the coefficient for CUPS {cups} has been updated"
+msgstr "Fila {row}: S’ha actualitzat el coeficient pel CUPS: {cups}"
