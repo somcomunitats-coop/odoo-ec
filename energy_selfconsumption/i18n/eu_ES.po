@@ -657,6 +657,7 @@ msgstr "Izen-ematearen aurrerapena"
 #. module: energy_selfconsumption
 #: model:ir.model.fields,field_description:energy_selfconsumption.field_energy_selfconsumption_inscription_selfconsumption__participation_assigned_quantity
 #: model_terms:ir.ui.view,arch_db:energy_selfconsumption.change_state_inscription_wizard_form_view
+#: model_terms:ir.ui.view,arch_db:energy_selfconsumption.view_change_distribution_table_import_wizard_form
 msgid "Agreed participation"
 msgstr "Adostutako partaidetza"
 
@@ -879,6 +880,7 @@ msgstr "Kontratu bakoitzerako energia kopuru pertsonalizatuak dituen CSV fitxate
 #: model:ir.model.fields,field_description:energy_selfconsumption.field_energy_selfconsumption_supply_point_assignation__code
 #: model:ir.model.fields,field_description:energy_selfconsumption.field_energy_selfconsumption_supply_point_assignation__supply_point_code
 #: model:ir.model.fields,field_description:energy_selfconsumption.field_energy_selfconsumption_change_state_inscription_lines_wizard__cups
+#: model:ir.model.fields,field_description:energy_selfconsumption.field_change_distribution_table_import_line_wizard__cups
 #: model_terms:ir.ui.view,arch_db:energy_selfconsumption.selfconsumption_manager_authorization_template
 #, python-format
 msgid "CUPS"
@@ -1393,8 +1395,12 @@ msgid "Cooperator subscribed to the self-consumption project"
 msgstr "Kooperatzaileak autokontsumo proiektuan harpidetu zuen"
 
 #. module: energy_selfconsumption
+#. odoo-python
+#: code:addons/energy_selfconsumption/models/distribution_table.py:0
 #: model:ir.actions.act_window,name:energy_selfconsumption.action_partner_cooperator_form
 #: model:ir.ui.menu,name:energy_selfconsumption.res_partner_cooperators_menu
+#: model_terms:ir.ui.view,arch_db:energy_selfconsumption.distribution_table_form_view
+#, python-format
 msgid "Cooperators"
 msgstr "Bazkideak"
 
@@ -4244,8 +4250,12 @@ msgid "Owner self-consumption"
 msgstr "Jabearen autokontsumoa"
 
 #. module: energy_selfconsumption
+#. odoo-python
+#: code:addons/energy_selfconsumption/models/distribution_table.py:0
 #: model:ir.actions.act_window,name:energy_selfconsumption.action_partner_owner_form
 #: model:ir.ui.menu,name:energy_selfconsumption.res_partner_owners_menu
+#: model_terms:ir.ui.view,arch_db:energy_selfconsumption.distribution_table_form_view
+#, python-format
 msgid "Owners"
 msgstr "Titularrak"
 
@@ -6920,8 +6930,10 @@ msgid "%(field)s: %(old)s → %(new)s"
 msgstr "%(field)s: %(old)s → %(new)s"
 
 #. module: energy_selfconsumption
+#: model:ir.model.fields,field_description:energy_selfconsumption.field_change_distribution_table_import_line_wizard__registration_date
 #: model_terms:ir.ui.view,arch_db:energy_selfconsumption.inscription_view_form
 #: model_terms:ir.ui.view,arch_db:energy_selfconsumption.inscription_view_tree
+#: model_terms:ir.ui.view,arch_db:energy_selfconsumption.view_change_distribution_table_import_wizard_form
 msgid "Registration date"
 msgstr "Erregistro-data"
 
@@ -7004,11 +7016,6 @@ msgstr "'{cups}' CUPSak badu dagoeneko inskripzio bat '{project}' proiektuan"
 #: model_terms:ir.ui.view,arch_db:energy_selfconsumption.supply_point_search_view
 msgid "Town"
 msgstr "Udalerri"
-
-#. module: energy_selfconsumption
-#: model_terms:ir.ui.view,arch_db:energy_selfconsumption.view_change_distribution_table_import_wizard_form
-msgid "Agreed participation"
-msgstr "Adostutako partaidetza"
 
 #. module: energy_selfconsumption
 #. odoo-python
