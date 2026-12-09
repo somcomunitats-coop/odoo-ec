@@ -129,14 +129,6 @@ Main functionalities:
                                 />
                             </group>
                         </group>
-                        <group string="Supply point">
-                            <div colspan="2" class="text-muted">
-                                Access the supply point to edit these fields.
-                            </div>
-                            <field name="annual_electricity_use" readonly="1" />
-                            <field name="used_in_selfconsumption" readonly="1" />
-                            <field name="vulnerability_situation" readonly="1" />
-                        </group>
                         <group string="Participation">
                             <field name="participation_id" invisible="1" />
                             <field name="participation_quantity" />
@@ -152,6 +144,14 @@ Main functionalities:
                                 widget="many2many_tags"
                                 readonly="1"
                             />
+                        </group>
+                        <group string="Supply point">
+                            <div colspan="2" class="text-muted">
+                                Access the supply point to edit these fields.
+                            </div>
+                            <field name="annual_electricity_use" readonly="1" />
+                            <field name="used_in_selfconsumption" readonly="1" />
+                            <field name="vulnerability_situation" readonly="1" />
                         </group>
                     </sheet>
                     <div class="oe_chatter">
