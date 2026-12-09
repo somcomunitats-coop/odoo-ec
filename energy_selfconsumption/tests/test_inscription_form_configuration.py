@@ -38,6 +38,35 @@ class TestInscriptionFormConfiguration(TransactionCase):
             [("company_id", "=", self.company.id)], limit=1
         )
 
+    def test_complementary_fields_can_be_edited_from_the_inscription(self):
+        inscription = self.env[
+            "energy_selfconsumption.inscription_selfconsumption"
+        ].search(
+            [
+                ("supply_point_id", "!=", False),
+                ("supply_point_id.owner_id", "!=", False),
+            ],
+            limit=1,
+        )
+        if not inscription:
+            self.skipTest("No inscription with a supply point and an owner")
+        supply_point = inscription.supply_point_id
+        owner = supply_point.owner_id
+        new_use = "no" if supply_point.used_in_selfconsumption != "no" else "yes"
+        new_vulnerability = "no" if owner.vulnerability_situation != "no" else "yes"
+
+        inscription.write(
+            {
+                "annual_electricity_use": 1234.0,
+                "used_in_selfconsumption": new_use,
+                "vulnerability_situation": new_vulnerability,
+            }
+        )
+
+        self.assertEqual(inscription.annual_electricity_use, 1234.0)
+        self.assertEqual(supply_point.used_in_selfconsumption, new_use)
+        self.assertEqual(owner.vulnerability_situation, new_vulnerability)
+
     def test_vat_search_ignores_letter_case(self):
         found = self.service._get_partner("es00000000t", self.company.id)
         self.assertEqual(found, self.partner)

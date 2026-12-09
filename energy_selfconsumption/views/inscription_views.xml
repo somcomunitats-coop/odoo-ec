@@ -145,13 +145,10 @@ Main functionalities:
                                 readonly="1"
                             />
                         </group>
-                        <group string="Supply point">
-                            <div colspan="2" class="text-muted">
-                                Access the supply point to edit these fields.
-                            </div>
-                            <field name="annual_electricity_use" readonly="1" />
-                            <field name="used_in_selfconsumption" readonly="1" />
-                            <field name="vulnerability_situation" readonly="1" />
+                        <group string="Additional information">
+                            <field name="annual_electricity_use" />
+                            <field name="used_in_selfconsumption" />
+                            <field name="vulnerability_situation" />
                         </group>
                     </sheet>
                     <div class="oe_chatter">

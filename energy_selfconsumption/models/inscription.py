@@ -118,11 +118,13 @@ class Inscription(models.Model):
     used_in_selfconsumption = fields.Selection(
         string="Used in selfconsumption",
         related="supply_point_id.used_in_selfconsumption",
+        readonly=False,
         help="Indicates if the supply point is used in self-consumption",
     )
     vulnerability_situation = fields.Selection(
         string="Vulnerability situation",
         related="supply_point_id.owner_id.vulnerability_situation",
+        readonly=False,
         help="Vulnerability situation of the supply point owner",
     )
     distribution_table_ids = fields.Many2many(
