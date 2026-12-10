@@ -204,9 +204,9 @@ class TestCreateInscriptionCups(TransactionCase):
         ), patch.object(
             service_model, "_create_bank_mandate", return_value=(False, False)
         ):
-            return self.service.create_inscription(
-                values, inscription.selfconsumption_project_id
-            )
+            return self.service.with_context(
+                inscription_public_form=True
+            ).create_inscription(values, inscription.selfconsumption_project_id)
 
     def test_cancelled_form_reuses_the_inscription_and_supply_point(self):
         inscription = self._demo_inscription()
@@ -223,6 +223,7 @@ class TestCreateInscriptionCups(TransactionCase):
         ).ids
         inscription_count = len(project.inscription_ids)
         partner = inscription.partner_id
+        previous_note_ids = set(inscription.message_ids.ids)
 
         error, message = self._submit_form(inscription, partner)
 
@@ -232,6 +233,9 @@ class TestCreateInscriptionCups(TransactionCase):
         self.assertEqual(inscription.supply_point_id, supply_point)
         self.assertEqual(inscription.participation_real_quantity, 0.0)
         self.assertTrue(supply_point.active)
+        self.assertTrue(
+            self._note_posted_by_administrator(inscription, previous_note_ids)
+        )
         self.assertEqual(supply_point.partner_id, partner)
         after_ids = supply_point_model.search(
             [("code", "=", code), ("company_id", "=", project.company_id.id)]
@@ -316,6 +320,13 @@ class TestCreateInscriptionCups(TransactionCase):
         self.assertEqual(supply_point.owner_id, partner)
         self.assertEqual(len(project.inscription_ids), inscription_count)
         self.assertTrue(self._has_cancelled_reuse_justification(supply_point))
+
+    def _note_posted_by_administrator(self, record, previous_ids):
+        admin = self.env.ref("base.user_admin").partner_id
+        return any(
+            message.id not in previous_ids and message.author_id == admin
+            for message in record.message_ids
+        )
 
     def _has_cancelled_reuse_justification(self, supply_point):
         reason = "pre-existing one in the cancelled state"

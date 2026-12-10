@@ -967,6 +967,7 @@ class WebsiteInscriptionsFormController(WebsiteFormController):
             error, message = (
                 request.env["energy_selfconsumption.create_inscription_selfconsumption"]
                 .sudo()
+                .with_context(inscription_public_form=True)
                 .create_inscription(values, model)
             )
 

@@ -428,7 +428,9 @@ class CreateInscription(models.AbstractModel):
                 supply_point,
             )
             if supply_point_existed:
-                supply_point.with_user(self.env.user).post_inscription_arrival(
+                self._with_registration_note_user(
+                    supply_point
+                ).post_inscription_arrival(
                     inscription, previous_partner, previous_owner
                 )
             self._apply_cancelled_partner_changes(supply_point, partner, owner)
@@ -927,8 +929,24 @@ class CreateInscription(models.AbstractModel):
                 }
             )
         )
-        inscription.with_user(self.env.user).post_received_values()
+        self._with_registration_note_user(inscription).post_received_values()
         return inscription
+
+    def _registration_note_env(self):
+        """Environment that posts notes for a public form submission.
+
+        The visitor may be anonymous or unable to read the cooperator. The
+        note is posted by the administrator, with access checks bypassed.
+        """
+        if not self.env.context.get("inscription_public_form"):
+            return self.env
+        admin = self.env.ref("base.user_admin")
+        return self.env(user=admin.id, su=True)
+
+    def _with_registration_note_user(self, record):
+        if self.env.context.get("inscription_public_form"):
+            return record.with_env(self._registration_note_env())
+        return record.with_user(self.env.user)
 
     def _cancelled_reuse_justification(self):
         """Reason stored when a cancelled inscription is submitted again."""
@@ -948,6 +966,7 @@ class CreateInscription(models.AbstractModel):
             return
         wizard = (
             self.env["energy_selfconsumption.supply_point.modify.wizard"]
+            .with_env(self._registration_note_env())
             .sudo()
             .create(
                 {
@@ -1002,7 +1021,7 @@ class CreateInscription(models.AbstractModel):
                 "supply_point_id": supply_point.id,
             }
         )
-        inscription.with_user(self.env.user).post_reused_values()
+        self._with_registration_note_user(inscription).post_reused_values()
         return inscription
 
     def _get_owner(
