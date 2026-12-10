@@ -6894,6 +6894,13 @@ msgid "Row {row}: the coefficient for CUPS {cups} has been updated"
 msgstr ""
 
 #. module: energy_selfconsumption
+#. odoo-python
+#: code:addons/energy_selfconsumption/models/create_inscription.py:0
+#, python-format
+msgid "Cooperator and or owner change caused by receiving a new inscription over a pre-existing one in the cancelled state"
+msgstr ""
+
+#. module: energy_selfconsumption
 #: model_terms:ir.ui.view,arch_db:energy_selfconsumption.distribution_table_form_view
 msgid "Member"
 msgstr ""

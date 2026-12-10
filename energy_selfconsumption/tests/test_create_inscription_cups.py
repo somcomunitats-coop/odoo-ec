@@ -267,6 +267,7 @@ class TestCreateInscriptionCups(TransactionCase):
         self.assertEqual(inscription.supply_point_id, supply_point)
         self.assertEqual(supply_point.partner_id, other)
         self.assertEqual(supply_point.owner_id, other)
+        self.assertTrue(self._has_cancelled_reuse_justification(supply_point))
         after_ids = supply_point_model.search(
             [("code", "=", code), ("company_id", "=", project.company_id.id)]
         ).ids
@@ -289,3 +290,35 @@ class TestCreateInscriptionCups(TransactionCase):
             self.assertEqual(str(message), expected)
             self.assertEqual(inscription.state, state)
             self.assertEqual(len(project.inscription_ids), inscription_count)
+
+    def test_cancelled_form_changes_the_owner_through_the_wizard(self):
+        inscription = self._demo_inscription()
+        if not inscription:
+            self.skipTest("No inscription is available")
+        other = self.env["res.partner"].search(
+            [("id", "!=", inscription.partner_id.id), ("vat", "!=", False)],
+            limit=1,
+        )
+        if not other:
+            self.skipTest("No second partner is available")
+        supply_point = inscription.supply_point_id
+        partner = inscription.partner_id
+        supply_point.write({"owner_id": other.id})
+        project = inscription.selfconsumption_project_id
+        inscription_count = len(project.inscription_ids)
+
+        error, message = self._submit_form(inscription, partner)
+
+        self.assertFalse(error, message)
+        self.assertEqual(inscription.state, "inactive")
+        self.assertEqual(inscription.partner_id, partner)
+        self.assertEqual(supply_point.partner_id, partner)
+        self.assertEqual(supply_point.owner_id, partner)
+        self.assertEqual(len(project.inscription_ids), inscription_count)
+        self.assertTrue(self._has_cancelled_reuse_justification(supply_point))
+
+    def _has_cancelled_reuse_justification(self, supply_point):
+        reason = "pre-existing one in the cancelled state"
+        return any(
+            reason in (message.body or "") for message in supply_point.message_ids
+        )

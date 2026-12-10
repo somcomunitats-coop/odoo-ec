@@ -294,7 +294,14 @@ class CreateInscription(models.AbstractModel):
             return True, _(str(e))
 
     def _update_existing_supply_point(
-        self, supply_point, values, project, partner, owner, tariff
+        self,
+        supply_point,
+        values,
+        project,
+        partner,
+        owner,
+        tariff,
+        defer_partner_changes=False,
     ):
         """
         Update an existing supply point record
@@ -324,6 +331,13 @@ class CreateInscription(models.AbstractModel):
                 vals.pop("country_id", None)
             if not vals.get("state_id"):
                 vals.pop("state_id", None)
+            # A cancelled inscription applies a cooperator or owner change
+            # through the modify wizard, so this write does not post it twice.
+            if defer_partner_changes:
+                if supply_point.partner_id != partner:
+                    vals.pop("partner_id", None)
+                if supply_point.owner_id != owner:
+                    vals.pop("owner_id", None)
             vals["active"] = True
 
             supply_point.sudo().write(vals)
@@ -373,7 +387,13 @@ class CreateInscription(models.AbstractModel):
             previous_partner = supply_point.partner_id
             previous_owner = supply_point.owner_id
             error, supply_point = self._update_existing_supply_point(
-                supply_point, values, project, partner, owner, tariff
+                supply_point,
+                values,
+                project,
+                partner,
+                owner,
+                tariff,
+                defer_partner_changes=bool(reuse_inscription),
             )
 
         if error:
@@ -411,6 +431,7 @@ class CreateInscription(models.AbstractModel):
                 supply_point.with_user(self.env.user).post_inscription_arrival(
                     inscription, previous_partner, previous_owner
                 )
+            self._apply_cancelled_partner_changes(supply_point, partner, owner)
         else:
             self._create_inscription_record(
                 project,
@@ -908,6 +929,38 @@ class CreateInscription(models.AbstractModel):
         )
         inscription.with_user(self.env.user).post_received_values()
         return inscription
+
+    def _cancelled_reuse_justification(self):
+        """Reason stored when a cancelled inscription is submitted again."""
+        return _(
+            "Cooperator and or owner change caused by receiving a new "
+            "inscription over a pre-existing one in the cancelled state"
+        )
+
+    def _apply_cancelled_partner_changes(self, supply_point, partner, owner):
+        """Apply a cooperator or owner change with the supply point wizard.
+
+        The same cooperator only goes through the wizard when the owner
+        changes. Another cooperator always does, and the owner is included
+        when that changes too.
+        """
+        if supply_point.partner_id == partner and supply_point.owner_id == owner:
+            return
+        wizard = (
+            self.env["energy_selfconsumption.supply_point.modify.wizard"]
+            .sudo()
+            .create(
+                {
+                    "supply_point_id": supply_point.id,
+                    "partner_id": partner.id,
+                    "owner_id": owner.id,
+                    "original_partner_id": supply_point.partner_id.id,
+                    "original_owner_id": supply_point.owner_id.id,
+                    "justification": self._cancelled_reuse_justification(),
+                }
+            )
+        )
+        wizard.action_confirm()
 
     def _reuse_inscription_record(
         self,
