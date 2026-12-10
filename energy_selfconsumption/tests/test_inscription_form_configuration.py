@@ -93,7 +93,11 @@ class TestInscriptionFormConfiguration(TransactionCase):
         field = self.env["res.partner"]._fields["vulnerability_situation"]
         self.assertIn("demonstrable vulnerability situation", field.help)
         arch = self.env["res.partner"].get_view(view_type="form")["arch"]
-        node = etree.fromstring(arch).xpath("//field[@name='vulnerability_situation']")
+        node = etree.fromstring(arch).xpath(
+            "//page[@name='personal_information_page']"
+            "//group[@name='personal_information_group']"
+            "/field[@name='vulnerability_situation']"
+        )
         self.assertTrue(node)
         readonly = node[0].get("readonly")
         modifiers = json.loads(node[0].get("modifiers") or "{}")

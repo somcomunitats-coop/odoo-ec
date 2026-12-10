@@ -74,6 +74,7 @@ managing collective self-consumption projects under Spanish energy regulations.
         "energy_project",
         "energy_communities_service_invoicing",
         # Additional functionality
+        "partner_contact_personal_information_page",
         "web_m2x_options",
         "l10n_es",
         "report_csv",

@@ -65,9 +65,6 @@ Main functionalities:
             <field name="model">res.partner</field>
             <field name="inherit_id" ref="base.view_partner_form" />
             <field name="arch" type="xml">
-                <field name="vat" position="after">
-                    <field name="vulnerability_situation" readonly="1" />
-                </field>
                 <div name="button_box" position="inside">
                     <!-- Supply Points Statistics Button -->
                     <button class="oe_stat_button"
@@ -79,6 +76,17 @@ Main functionalities:
                                widget="statinfo" />
                     </button>
                 </div>
+            </field>
+        </record>
+
+        <record id="view_partner_vulnerability_personal_information" model="ir.ui.view">
+            <field name="name">res.partner.form.vulnerability</field>
+            <field name="model">res.partner</field>
+            <field name="inherit_id" ref="partner_contact_personal_information_page.personal_information" />
+            <field name="arch" type="xml">
+                <group name="personal_information_group" position="inside">
+                    <field name="vulnerability_situation" readonly="1" />
+                </group>
             </field>
         </record>
 
