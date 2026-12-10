@@ -1,13 +1,7 @@
 import logging
 
-from stdnum.es import iban
-
 from odoo import _, api, fields, models
 from odoo.exceptions import ValidationError
-
-# Constants for IBAN wizard
-IBAN_SPACE_CHAR = " "
-DEFAULT_MANDATE_DATE_TODAY = True
 
 logger = logging.getLogger(__name__)
 
@@ -95,19 +89,13 @@ class SetIbanInscriptionsWizard(models.TransientModel):
         Returns:
             dict: Line data for wizard
         """
-        # Get existing IBAN and mandate date
-        existing_iban = ""
-        existing_date = None
-
-        if inscription.mandate_id and inscription.mandate_id.partner_bank_id:
-            existing_iban = inscription.mandate_id.partner_bank_id.acc_number or ""
-            existing_date = inscription.mandate_id.signature_date
-
+        mandate = inscription.mandate_id
+        bank = mandate.partner_bank_id if mandate else False
         return {
             "inscription_id": inscription.id,
             "partner_id": inscription.partner_id.id,
-            "iban": existing_iban,
-            "date_mandate": existing_date,
+            "partner_bank_id": bank.id if bank else False,
+            "date_mandate": mandate.signature_date if mandate else False,
         }
 
     @api.model
@@ -136,169 +124,31 @@ class SetIbanInscriptionsWizard(models.TransientModel):
         if not self.set_iban_inscriptions_line_wizard_ids:
             raise ValidationError(_("No inscriptions found to configure"))
 
-    def _validate_iban_format(self, iban_number):
-        """
-        Validate IBAN format and checksum
-
-        Args:
-            iban_number: IBAN number to validate
-
-        Raises:
-            ValidationError: If IBAN is invalid
-        """
-        if not iban_number:
-            return  # Empty IBAN is allowed
-
-        try:
-            iban.validate(iban_number)
-        except Exception as e:
-            raise ValidationError(
-                _("Invalid IBAN '{iban}': {error}").format(
-                    iban=iban_number, error=str(e)
-                )
-            )
-
-    # Bank account and mandate methods
-    def _get_or_create_bank_account(self, iban_number, partner, company):
-        """
-        Get existing bank account or create new one
-
-        Args:
-            iban_number: IBAN number
-            partner: Partner record
-            company: Company record
-
-        Returns:
-            res.partner.bank: Bank account record
-        """
-        # Search for existing bank account
-        bank_account = (
-            self.env["res.partner.bank"]
-            .sudo()
-            .search(
-                [
-                    ("acc_number", "=", iban_number),
-                    ("partner_id", "=", partner.id),
-                    ("company_id", "=", company.id),
-                ],
-                limit=1,
-            )
-        )
-
-        if bank_account:
-            return bank_account
-
-        # Create new bank account
-        return (
-            self.env["res.partner.bank"]
-            .sudo()
-            .create(
-                {
-                    "acc_number": iban_number,
-                    "partner_id": partner.id,
-                    "company_id": company.id,
-                }
-            )
-        )
-
-    def _get_or_create_mandate(self, bank_account, partner, company, mandate_date):
-        """
-        Get existing mandate or create new one
-
-        Args:
-            bank_account: Bank account record
-            partner: Partner record
-            company: Company record
-            mandate_date: Mandate signature date
-
-        Returns:
-            account.banking.mandate: Mandate record
-        """
-        # Search for existing mandate
-        mandate = (
-            self.env["account.banking.mandate"]
-            .sudo()
-            .search(
-                [
-                    ("partner_bank_id", "=", bank_account.id),
-                    ("partner_id", "=", partner.id),
-                    ("company_id", "=", company.id),
-                ],
-                limit=1,
-            )
-        )
-
-        if mandate:
-            # Update signature date if provided
-            if mandate_date and mandate.signature_date != mandate_date:
-                mandate.write({"signature_date": mandate_date})
-            return mandate
-
-        # Create new mandate
-        return (
-            self.env["account.banking.mandate"]
-            .with_company(company.id)
-            .sudo()
-            .create(
-                {
-                    "partner_bank_id": bank_account.id,
-                    "partner_id": partner.id,
-                    "company_id": company.id,
-                    "signature_date": mandate_date or fields.Date.today(),
-                }
-            )
-        )
-
     def _process_inscription_line(self, line):
-        """
-        Process a single inscription line
-
-        Args:
-            line: Wizard line record
-
-        Returns:
-            tuple: (success, error_message)
-        """
+        """Assign the selected bank mandate, or create one when the account is new."""
         try:
-            # Skip if no IBAN provided
-            if not line.iban:
-                logger.warning(f"Empty IBAN for inscription {line.inscription_id.id}")
+            if not line.partner_bank_id:
+                logger.warning(
+                    "Empty bank account for inscription %s", line.inscription_id.id
+                )
                 return True, None
 
-            # Clean and validate IBAN
-            iban_number = line.iban.replace(IBAN_SPACE_CHAR, "")
-            self._validate_iban_format(iban_number)
-
-            # Set default mandate date if not provided
-            mandate_date = line.date_mandate
-            if not mandate_date:
-                mandate_date = fields.Date.today()
-
-            # Get partner and company
-            partner = line.inscription_id.partner_id
-            company = partner.company_id
-
-            # Get or create bank account
-            bank_account = self._get_or_create_bank_account(
-                iban_number, partner, company
-            )
-
-            # Get or create mandate
-            mandate = self._get_or_create_mandate(
-                bank_account, partner, company, mandate_date
-            )
-
-            # Update inscription with mandate
+            mandate = line._valid_mandate()
+            if not mandate:
+                if not line.date_mandate:
+                    return False, _(
+                        "A mandate date is required for bank account {iban}."
+                    ).format(iban=line.partner_bank_id.acc_number)
+                mandate = line._create_mandate()
             line.inscription_id.write({"mandate_id": mandate.id})
-
             return True, None
-
-        except Exception as e:
-            error_msg = str(e)
+        except Exception as error:
             logger.error(
-                f"Error processing inscription {line.inscription_id.id}: {error_msg}"
+                "Error processing inscription %s: %s",
+                line.inscription_id.id,
+                error,
             )
-            return False, error_msg
+            return False, str(error)
 
     # Main action method
     def set_iban_inscriptions(self):
@@ -365,58 +215,13 @@ class SetIbanInscriptionsWizard(models.TransientModel):
 
         total_lines = len(self.set_iban_inscriptions_line_wizard_ids)
         lines_with_iban = len(
-            [line for line in self.set_iban_inscriptions_line_wizard_ids if line.iban]
+            self.set_iban_inscriptions_line_wizard_ids.filtered("partner_bank_id")
         )
 
         return {
             "total_inscriptions": total_lines,
             "inscriptions_with_iban": lines_with_iban,
             "inscriptions_without_iban": total_lines - lines_with_iban,
-        }
-
-    def validate_all_ibans(self):
-        """
-        Validate all IBAN numbers without saving
-
-        Returns:
-            dict: Validation results
-        """
-        self.ensure_one()
-
-        validation_results = []
-
-        for line in self.set_iban_inscriptions_line_wizard_ids:
-            if not line.iban:
-                continue
-
-            iban_number = line.iban.replace(IBAN_SPACE_CHAR, "")
-            partner_name = line.inscription_id.partner_id.name
-
-            try:
-                self._validate_iban_format(iban_number)
-                validation_results.append(
-                    {
-                        "partner_name": partner_name,
-                        "iban": iban_number,
-                        "valid": True,
-                        "error": None,
-                    }
-                )
-            except ValidationError as e:
-                validation_results.append(
-                    {
-                        "partner_name": partner_name,
-                        "iban": iban_number,
-                        "valid": False,
-                        "error": str(e),
-                    }
-                )
-
-        return {
-            "validation_results": validation_results,
-            "total_validated": len(validation_results),
-            "valid_count": len([r for r in validation_results if r["valid"]]),
-            "invalid_count": len([r for r in validation_results if not r["valid"]]),
         }
 
 
@@ -453,37 +258,106 @@ class SetIbanInscriptionsLineWizard(models.TransientModel):
         required=True,
         help="Partner associated with the inscription",
     )
+    company_id = fields.Many2one(
+        related="inscription_id.selfconsumption_project_id.company_id",
+    )
+    valid_partner_bank_ids = fields.Many2many(
+        comodel_name="res.partner.bank",
+        compute="_compute_valid_partner_bank_ids",
+        string="Bank accounts with a valid mandate",
+    )
 
-    # IBAN and mandate fields
-    iban = fields.Char(
-        string="IBAN", help="International Bank Account Number for the partner"
+    partner_bank_id = fields.Many2one(
+        "res.partner.bank",
+        string="IBAN",
+        domain="['|', ('id', '=', partner_bank_id), ('id', 'in', valid_partner_bank_ids)]",
+        help="International Bank Account Number for the partner",
+    )
+    has_valid_mandate = fields.Boolean(
+        string="Has a valid mandate",
+        compute="_compute_has_valid_mandate",
     )
     date_mandate = fields.Date(
         string="Mandate Date", help="Date when the mandate was signed"
     )
 
-    # Validation constraints
-    @api.constrains("iban")
-    def _check_iban_format(self):
-        """
-        Validate IBAN format when entered
+    @api.depends("partner_id", "company_id")
+    def _compute_valid_partner_bank_ids(self):
+        """Banks of this partner that already have a valid mandate in this community."""
+        Mandate = self.env["account.banking.mandate"].sudo()
+        for line in self:
+            if not line.partner_id or not line.company_id:
+                line.valid_partner_bank_ids = False
+                continue
+            mandates = Mandate.search(
+                [
+                    ("partner_id", "=", line.partner_id.id),
+                    ("company_id", "=", line.company_id.id),
+                    ("state", "=", "valid"),
+                    ("partner_bank_id", "!=", False),
+                ]
+            )
+            line.valid_partner_bank_ids = mandates.partner_bank_id
 
-        Raises:
-            ValidationError: If IBAN format is invalid
-        """
-        for record in self:
-            if record.iban:
-                iban_number = record.iban.replace(IBAN_SPACE_CHAR, "")
-                try:
-                    iban.validate(iban_number)
-                except Exception as e:
-                    raise ValidationError(
-                        _("Invalid IBAN for partner '{partner}': {error}").format(
-                            partner=record.partner_id.name, error=str(e)
-                        )
-                    )
+    @api.depends("partner_bank_id", "partner_id", "inscription_id")
+    def _compute_has_valid_mandate(self):
+        for line in self:
+            line.has_valid_mandate = bool(line._valid_mandate())
 
-    # Utility methods
+    @api.onchange("partner_bank_id")
+    def _onchange_partner_bank_id(self):
+        """Show the valid mandate start date, or clear it so a new account needs one."""
+        for line in self:
+            mandate = line._valid_mandate()
+            line.date_mandate = mandate.signature_date if mandate else False
+
+    def _project_company(self):
+        self.ensure_one()
+        project = self.inscription_id.selfconsumption_project_id
+        return project.company_id or self.partner_id.company_id
+
+    def _valid_mandate(self):
+        """Return the valid mandate of the selected account in this community."""
+        self.ensure_one()
+        if not self.partner_bank_id or not self.partner_id:
+            return self.env["account.banking.mandate"]
+        company = self._project_company()
+        domain = [
+            ("partner_bank_id", "=", self.partner_bank_id.id),
+            ("partner_id", "=", self.partner_id.id),
+            ("state", "=", "valid"),
+        ]
+        if company:
+            domain.append(("company_id", "=", company.id))
+        return (
+            self.env["account.banking.mandate"]
+            .sudo()
+            .search(domain, order="signature_date desc, id desc", limit=1)
+        )
+
+    def _create_mandate(self):
+        """Create a valid mandate for a bank account that does not have one yet."""
+        self.ensure_one()
+        company = self._project_company()
+        return (
+            self.env["account.banking.mandate"]
+            .with_company(company)
+            .sudo()
+            .create(
+                {
+                    "recurrent_sequence_type": "first",
+                    "scheme": "CORE",
+                    "format": "sepa",
+                    "type": "recurrent",
+                    "state": "valid",
+                    "signature_date": self.date_mandate,
+                    "partner_bank_id": self.partner_bank_id.id,
+                    "partner_id": self.partner_id.id,
+                    "company_id": company.id,
+                }
+            )
+        )
+
     def get_line_summary(self):
         """
         Get summary information for this line
@@ -495,7 +369,7 @@ class SetIbanInscriptionsLineWizard(models.TransientModel):
 
         return {
             "partner_name": self.partner_id.name,
-            "has_iban": bool(self.iban),
+            "has_iban": bool(self.partner_bank_id),
             "has_mandate_date": bool(self.date_mandate),
             "inscription_state": self.inscription_id.state
             if hasattr(self.inscription_id, "state")

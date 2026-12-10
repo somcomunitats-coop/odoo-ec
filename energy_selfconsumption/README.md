@@ -183,6 +183,13 @@ team or refer to the project documentation.
 
 ## Changelog
 
+### 2026-12-10 (v16.0.0.8.3)
+
+- Allow a project with free external invoicing to activate and replace distribution
+  tables without contracts
+- Load and translate the free invoicing mode, and span its notice
+- Bill each supply point with its own CUPS mandate
+
 ### 2026-12-10 (v16.0.0.8.2)
 
 - Stop creating supply points by hand and improve the supply point list
