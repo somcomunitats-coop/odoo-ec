@@ -4,6 +4,10 @@
 
 ## Changelog
 
+### 2026-12-10 (v16.0.0.8.11)
+
+- Update the Basque greeting in the voluntary contribution confirmation email
+
 ### 2026-12-10 (v16.0.0.8.10)
 
 - Keep the sale price when paging contribution forms
