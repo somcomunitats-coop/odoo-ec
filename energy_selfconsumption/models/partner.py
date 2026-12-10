@@ -52,7 +52,13 @@ class ResPartner(models.Model):
     vulnerability_situation = fields.Selection(
         VULNERABILITY_SITUATION_VALUES,
         string="Vulnerability situation",
-        help="Indicates if the partner is in a vulnerable situation",
+        help=(
+            "Vulnerability is set when the person takes part as the owner of a "
+            "supply point in an inscription to a photovoltaic project of the "
+            "community and, during registration, selects a demonstrable "
+            "vulnerability situation. To change this value, find that "
+            "inscription in the project and edit this attribute there."
+        ),
     )
 
     # Extended partner type selection

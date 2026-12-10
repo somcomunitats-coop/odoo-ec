@@ -89,7 +89,6 @@ class Inscription(models.Model):
     # Energy consumption tracking
     annual_electricity_use = fields.Float(
         string="Annual electricity use",
-        tracking=True,
         help="Estimated annual electricity consumption in kWh",
     )
 
@@ -440,16 +439,22 @@ class Inscription(models.Model):
     def _message_line(self, label, value):
         return Markup("<li>%s</li>") % (Markup(label) % value)
 
-    _DELEGATED_TRACKED_FIELDS = (
+    # Delegated fields live on the parent inscription. The complementary
+    # values live on this record, the supply point, or its owner, so the
+    # standard tracker does not leave them on this chatter.
+    _CHATTER_TRACKED_FIELDS = (
         "partner_id",
         "project_id",
         "effective_date",
         "mandate_id",
+        "annual_electricity_use",
+        "used_in_selfconsumption",
+        "vulnerability_situation",
     )
 
     def write(self, vals):
-        """Track delegated fields. They live on the parent inscription."""
-        tracked = [name for name in self._DELEGATED_TRACKED_FIELDS if name in vals]
+        """Post a note on this inscription for the tracked field changes."""
+        tracked = [name for name in self._CHATTER_TRACKED_FIELDS if name in vals]
         before = {
             record.id: {name: record[name] for name in tracked} for record in self
         }
@@ -486,6 +491,13 @@ class Inscription(models.Model):
         field = self._fields[field_name]
         if field.type == "many2one":
             return value.display_name if value else "-"
+        if field.type == "selection":
+            if not value:
+                return "-"
+            labels = dict(field._description_selection(self.env))
+            return labels.get(value, value)
+        if field.type == "float":
+            return 0.0 if value in (False, None) else value
         if value is False or value is None or value == "":
             return "-"
         return value
