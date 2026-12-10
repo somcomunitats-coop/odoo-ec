@@ -151,26 +151,34 @@ class DefineInvoicingModeWizard(models.TransientModel):
             ).format(project=project.name)
         )
 
+    def _mandate_for_assignation(self, assignation):
+        """Return the inscription and mandate of this CUPS, not every one of the partner."""
+        inscription = self.selfconsumption_id._get_inscription_for_assignation(
+            assignation
+        )
+        mandate_id = self.selfconsumption_id._get_inscription_mandate_id(
+            inscription, assignation.supply_point_id
+        )
+        return inscription, mandate_id
+
     def _validate_mandates(self, distribution_table):
         """
-        Validate that all participants have valid mandates
+        Validate that each CUPS inscription has its own mandate
 
         Args:
             distribution_table: Distribution table record
 
         Raises:
-            ValidationError: If any participant lacks a mandate
+            ValidationError: If any CUPS lacks an inscription or a mandate
         """
         missing_mandates = []
 
         for assignation in distribution_table.supply_point_assignation_ids:
-            partner = assignation.supply_point_id.partner_id
-            inscription = self.selfconsumption_id.inscription_ids.filtered(
-                lambda i: i.partner_id == partner
-            )
-
-            if inscription and not inscription.mandate_id:
-                missing_mandates.append(partner.name or partner.display_name)
+            try:
+                self._mandate_for_assignation(assignation)
+            except ValidationError as error:
+                message = error.args[0] if error.args else str(error)
+                missing_mandates.append(str(message))
 
         if missing_mandates:
             raise ValidationError(
@@ -298,20 +306,8 @@ class DefineInvoicingModeWizard(models.TransientModel):
         Returns:
             sale.order: Created sale order
         """
-        # Get inscription for this assignation
-        inscription = self.selfconsumption_id.inscription_ids.filtered(
-            lambda i: i.partner_id == assignation.supply_point_id.partner_id
-        )
-
-        if not inscription:
-            raise ValidationError(
-                _("No inscription found for partner '{partner}'").format(
-                    partner=assignation.supply_point_id.partner_id.name
-                )
-            )
-
-        # Prepare sale order metadata
-        so_metadata = self._prepare_sale_order_metadata(assignation, inscription)
+        inscription, mandate_id = self._mandate_for_assignation(assignation)
+        so_metadata = self._prepare_sale_order_metadata(assignation, mandate_id)
 
         # Create sale order using component
         with sale_order_utils(self.env) as component:
@@ -326,12 +322,13 @@ class DefineInvoicingModeWizard(models.TransientModel):
                 so_metadata,
             )
 
-    def _prepare_sale_order_metadata(self, assignation, inscription):
+    def _prepare_sale_order_metadata(self, assignation, mandate_id):
         """
         Prepare metadata for sale order creation
 
         Args:
             assignation: Supply point assignation record
+            mandate_id: Mandate of the inscription of this CUPS
 
         Returns:
             dict: Sale order metadata
@@ -345,7 +342,7 @@ class DefineInvoicingModeWizard(models.TransientModel):
             "recurring_invoicing_type": self.recurring_invoicing_type,
             "project_id": self.selfconsumption_id.id,
             "company_id": self.selfconsumption_id.company_id.id,
-            "mandate_id": inscription.mandate_id.id if inscription.mandate_id else None,
+            "mandate_id": mandate_id,
         }
 
     # Project update methods

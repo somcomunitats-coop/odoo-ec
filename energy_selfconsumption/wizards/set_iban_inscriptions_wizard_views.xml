@@ -41,9 +41,15 @@ Main functionalities:
                                readonly="1" 
                                force_save="1"/>
                         
-                        <!-- Editable bank account fields -->
-                        <field name="iban" force_save="1"/>
-                        <field name="date_mandate" force_save="1"/>
+                        <field name="company_id" invisible="1"/>
+                        <field name="valid_partner_bank_ids" invisible="1"/>
+                        <field name="has_valid_mandate" invisible="1"/>
+                        <field name="partner_bank_id"
+                               domain="['|', ('id', '=', partner_bank_id), ('id', 'in', valid_partner_bank_ids)]"
+                               context="{'default_partner_id': partner_id}"
+                               options="{'no_create': False, 'no_create_edit': False}"/>
+                        <field name="date_mandate"
+                               attrs="{'readonly': [('has_valid_mandate', '=', True)], 'required': [('partner_bank_id', '!=', False), ('has_valid_mandate', '=', False)]}"/>
                     </tree>
                 </field>
                 
