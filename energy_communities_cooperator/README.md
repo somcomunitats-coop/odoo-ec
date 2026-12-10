@@ -4,6 +4,10 @@
 
 ## Changelog
 
+### 2026-12-10 (v16.0.0.8.10)
+
+- Keep the sale price when paging contribution forms
+
 ### 2026-11-26 (v16.0.0.8.9)
 
 - Keep voluntary share requests valid when the representative is incomplete
