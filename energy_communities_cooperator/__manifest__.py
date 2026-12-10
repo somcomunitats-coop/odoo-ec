@@ -72,6 +72,9 @@
             # "energy_communities_cooperator/static/src/js/cooperator.js",
             "energy_communities_cooperator/static/src/js/share-subscription-website.js",
         ],
+        "web.qunit_suite_tests": [
+            "energy_communities_cooperator/static/tests/share_price_confirmation_field_tests.js",
+        ],
     },
 }
 # "demo/account_payment_mode_demo.xml",
