@@ -400,6 +400,11 @@ class ChangeStateInscriptionLinesWizard(models.TransientModel):
         required=True,
         help="Inscription record being modified",
     )
+    cups = fields.Char(
+        related="inscription_id.code",
+        string="CUPS",
+        readonly=True,
+    )
 
     state = fields.Selection(
         STATE_VALUES,

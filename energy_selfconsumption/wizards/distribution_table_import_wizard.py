@@ -9,13 +9,15 @@ from odoo import _, api, fields, models
 from odoo.exceptions import ValidationError
 
 from ..config import (
-    CSV_DELIMITER,
     CSV_FILE_EXTENSION,
     CSV_QUOTE_CHAR,
     DEFAULT_ENCODING,
     DISTRIBUTION_TYPE_FIXED,
     DISTRIBUTION_TYPE_HOURLY,
 )
+
+# Semicolon, so a decimal comma in the coefficient is not treated as a column split.
+DISTRIBUTION_TABLE_IMPORT_DELIMITER = ";"
 
 # Constants for distribution table import
 COEFFICIENT_SUM_TOLERANCE = 1e-6
@@ -55,7 +57,7 @@ class DistributionTableImportWizard(models.TransientModel):
 
     # CSV format configuration
     delimiter = fields.Char(
-        default=CSV_DELIMITER,
+        default=DISTRIBUTION_TABLE_IMPORT_DELIMITER,
         required=True,
         string="File Delimiter",
         help="Delimiter character used in the CSV file",
@@ -344,9 +346,17 @@ class DistributionTableImportWizard(models.TransientModel):
                 ),
             )
             return False
+        if CUPS_COLUMN_NAME not in df.columns:
+            self._notify_error(
+                distribution_table,
+                _("Required column '{column}' not found in CSV file").format(
+                    column=CUPS_COLUMN_NAME
+                ),
+            )
+            return False
 
-        # Check coefficient sum
-        coefficient_sum = df[COEFFICIENT_COLUMN_NAME].sum()
+        # Check coefficient sum using the same parser as the row import
+        coefficient_sum = df[COEFFICIENT_COLUMN_NAME].map(self.get_coefficient).sum()
         if abs(coefficient_sum - EXPECTED_COEFFICIENT_SUM) > COEFFICIENT_SUM_TOLERANCE:
             self._notify_error(
                 distribution_table,
@@ -392,6 +402,9 @@ class DistributionTableImportWizard(models.TransientModel):
                 )
             )
 
+        if not values_list:
+            return
+
         # Create supply point assignations using bulk service
         self.env[
             "energy_selfconsumption.create_distribution_table"
@@ -412,19 +425,187 @@ class DistributionTableImportWizard(models.TransientModel):
         """
         logger.info("Preparing fixed distribution values")
         values_list = []
+        pending_coefficients = {}
+        existing_assignations = {
+            assignation.supply_point_id.id: assignation
+            for assignation in distribution_table.supply_point_assignation_ids
+        }
 
         for index, row in df.iterrows():
             try:
-                values = self.get_supply_point_assignation_values(
-                    row, None, distribution_table
+                values = self._fixed_row_values(
+                    row,
+                    self._csv_row_number(index),
+                    distribution_table,
+                    existing_assignations,
+                    pending_coefficients,
+                    values_list,
                 )
-                if values:  # Only add if values are valid
+                if values:
                     values_list.append(values)
             except Exception as e:
                 logger.error(f"Error processing row {index}: {e}")
                 continue
 
         return values_list
+
+    def _csv_row_number(self, index):
+        """Spreadsheet row number. The header is row 1 and the first record is row 2."""
+        try:
+            return int(index) + 2
+        except (TypeError, ValueError):
+            return index
+
+    def _fixed_row_values(
+        self,
+        row,
+        row_number,
+        distribution_table,
+        existing_assignations,
+        pending_coefficients,
+        values_list,
+    ):
+        """Validate one CUPS/coefficient row and return create values, or None."""
+        cups_code = row.get(CUPS_COLUMN_NAME)
+        if pd.isna(cups_code) or not str(cups_code).strip():
+            return None
+        cups_code = str(cups_code).strip()
+        coefficient = self.get_coefficient(row.get(COEFFICIENT_COLUMN_NAME))
+        supply_point = self._supply_point_in_community(cups_code, distribution_table)
+        if not supply_point:
+            self._post_import_note(
+                distribution_table,
+                _(
+                    "Row {row}, not imported: there is no supply point linked to "
+                    "this CUPS in this energy community: {cups}"
+                ).format(row=row_number, cups=cups_code),
+            )
+            return None
+        if not self._supply_point_has_inscription(supply_point):
+            self._post_import_note(
+                distribution_table,
+                _(
+                    "Row {row}, not imported: the supply point linked to this "
+                    "CUPS has no inscription: {cups}"
+                ).format(row=row_number, cups=cups_code),
+            )
+            return None
+
+        assignation = existing_assignations.get(supply_point.id)
+        if assignation:
+            self._update_or_skip_coefficient(
+                assignation,
+                coefficient,
+                row_number,
+                cups_code,
+                distribution_table,
+            )
+            return None
+        if supply_point.id in pending_coefficients:
+            self._update_or_skip_pending_coefficient(
+                supply_point,
+                coefficient,
+                pending_coefficients,
+                values_list,
+                row_number,
+                cups_code,
+                distribution_table,
+            )
+            return None
+
+        pending_coefficients[supply_point.id] = coefficient
+        return self._new_assignation_values(
+            supply_point, coefficient, distribution_table
+        )
+
+    def _supply_point_in_community(self, cups_code, distribution_table):
+        return self.env["energy_selfconsumption.supply_point"].search(
+            [
+                ("code", "=", cups_code),
+                ("company_id", "=", distribution_table.company_id.id),
+            ],
+            limit=1,
+        )
+
+    def _supply_point_has_inscription(self, supply_point):
+        return bool(
+            self.env["energy_selfconsumption.inscription_selfconsumption"].search_count(
+                [("supply_point_id", "=", supply_point.id)]
+            )
+        )
+
+    def _same_coefficient(self, left, right):
+        return not fields.Float.compare(
+            left, right, precision_rounding=COEFFICIENT_SUM_TOLERANCE
+        )
+
+    def _update_or_skip_coefficient(
+        self, assignation, coefficient, row_number, cups_code, distribution_table
+    ):
+        if self._same_coefficient(assignation.coefficient, coefficient):
+            self._post_import_note(
+                distribution_table,
+                _(
+                    "Row {row}, not imported: a record for this CUPS {cups} and "
+                    "coefficient already exists in the table"
+                ).format(row=row_number, cups=cups_code),
+            )
+            return
+        assignation.coefficient = coefficient
+        self._post_import_note(
+            distribution_table,
+            _("Row {row}: the coefficient for CUPS {cups} has been updated").format(
+                row=row_number, cups=cups_code
+            ),
+        )
+
+    def _update_or_skip_pending_coefficient(
+        self,
+        supply_point,
+        coefficient,
+        pending_coefficients,
+        values_list,
+        row_number,
+        cups_code,
+        distribution_table,
+    ):
+        previous = pending_coefficients[supply_point.id]
+        if self._same_coefficient(previous, coefficient):
+            self._post_import_note(
+                distribution_table,
+                _(
+                    "Row {row}, not imported: a record for this CUPS {cups} and "
+                    "coefficient already exists in the table"
+                ).format(row=row_number, cups=cups_code),
+            )
+            return
+        pending_coefficients[supply_point.id] = coefficient
+        for values in values_list:
+            if values.get("supply_point_id") == supply_point.id:
+                values["coefficient"] = coefficient
+                values["energy_shares"] = (
+                    distribution_table.selfconsumption_project_id.power * coefficient
+                )
+                break
+        self._post_import_note(
+            distribution_table,
+            _("Row {row}: the coefficient for CUPS {cups} has been updated").format(
+                row=row_number, cups=cups_code
+            ),
+        )
+
+    def _new_assignation_values(self, supply_point, coefficient, distribution_table):
+        return {
+            "distribution_table_id": distribution_table.id,
+            "supply_point_id": supply_point.id,
+            "coefficient": coefficient,
+            "energy_shares": distribution_table.selfconsumption_project_id.power
+            * coefficient,
+            "company_id": distribution_table.company_id.id,
+        }
+
+    def _post_import_note(self, distribution_table, message):
+        distribution_table.message_post(body=message, subtype_xmlid="mail.mt_note")
 
     def prepare_hourly_csv_values(self, df, distribution_table):
         """
@@ -545,7 +726,18 @@ class DistributionTableImportWizard(models.TransientModel):
             float: Converted coefficient value
         """
         try:
-            return float(coefficient_value) if coefficient_value is not None else 0.0
+            if isinstance(coefficient_value, str):
+                coefficient_value = (
+                    coefficient_value.strip().replace(" ", "").replace(",", ".")
+                )
+            if coefficient_value is None or (
+                isinstance(coefficient_value, float) and pd.isna(coefficient_value)
+            ):
+                return 0.0
+            value = float(coefficient_value)
+            if pd.isna(value):
+                return 0.0
+            return value
         except (ValueError, TypeError):
             logger.warning(f"Invalid coefficient value: {coefficient_value}")
             return 0.0

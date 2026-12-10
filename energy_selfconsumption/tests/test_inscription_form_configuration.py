@@ -1,4 +1,7 @@
+import json
 from types import SimpleNamespace
+
+from lxml import etree
 
 from odoo.exceptions import ValidationError
 from odoo.tests import TransactionCase, tagged
@@ -37,6 +40,68 @@ class TestInscriptionFormConfiguration(TransactionCase):
         self.project = self.env["energy_selfconsumption.selfconsumption"].search(
             [("company_id", "=", self.company.id)], limit=1
         )
+
+    def test_complementary_fields_can_be_edited_from_the_inscription(self):
+        inscription = self.env[
+            "energy_selfconsumption.inscription_selfconsumption"
+        ].search(
+            [
+                ("supply_point_id", "!=", False),
+                ("supply_point_id.owner_id", "!=", False),
+            ],
+            limit=1,
+        )
+        if not inscription:
+            self.skipTest("No inscription with a supply point and an owner")
+        supply_point = inscription.supply_point_id
+        owner = supply_point.owner_id
+        new_use = "no" if supply_point.used_in_selfconsumption != "no" else "yes"
+        new_vulnerability = "no" if owner.vulnerability_situation != "no" else "yes"
+        new_consumption = (
+            2345.0 if inscription.annual_electricity_use == 1234.0 else 1234.0
+        )
+        previous_message_ids = set(inscription.message_ids.ids)
+
+        inscription.write(
+            {
+                "annual_electricity_use": new_consumption,
+                "used_in_selfconsumption": new_use,
+                "vulnerability_situation": new_vulnerability,
+            }
+        )
+
+        self.assertEqual(inscription.annual_electricity_use, new_consumption)
+        self.assertEqual(supply_point.used_in_selfconsumption, new_use)
+        self.assertEqual(owner.vulnerability_situation, new_vulnerability)
+        note = inscription.message_ids.filtered(
+            lambda message: message.id not in previous_message_ids
+            and "Changed values:" in (message.body or "")
+        )[:1]
+        self.assertTrue(note)
+        body = str(note.body)
+        self.assertIn("Annual electricity use", body)
+        self.assertIn("Used in selfconsumption", body)
+        self.assertIn("Vulnerability situation", body)
+        self.assertIn(str(new_consumption), body)
+        selection_labels = dict(
+            owner._fields["vulnerability_situation"]._description_selection(self.env)
+        )
+        self.assertIn(selection_labels[new_vulnerability], body)
+        self.assertIn(selection_labels[new_use], body)
+
+    def test_partner_form_shows_vulnerability_as_readonly(self):
+        field = self.env["res.partner"]._fields["vulnerability_situation"]
+        self.assertIn("demonstrable vulnerability situation", field.help)
+        arch = self.env["res.partner"].get_view(view_type="form")["arch"]
+        node = etree.fromstring(arch).xpath(
+            "//page[@name='personal_information_page']"
+            "//group[@name='personal_information_group']"
+            "/field[@name='vulnerability_situation']"
+        )
+        self.assertTrue(node)
+        readonly = node[0].get("readonly")
+        modifiers = json.loads(node[0].get("modifiers") or "{}")
+        self.assertTrue(readonly in ("1", "True") or modifiers.get("readonly"))
 
     def test_vat_search_ignores_letter_case(self):
         found = self.service._get_partner("es00000000t", self.company.id)

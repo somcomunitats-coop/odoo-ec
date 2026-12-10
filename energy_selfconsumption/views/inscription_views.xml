@@ -20,10 +20,10 @@ Main functionalities:
             <field name="name">Inscription List</field>
             <field name="model">energy_selfconsumption.inscription_selfconsumption</field>
             <field name="arch" type="xml">
-                <tree create="false" 
-                      editable="bottom"
-                      decoration-warning="state == 'change'" 
-                      decoration-success="state == 'active'" 
+                <tree create="false"
+                      default_order="effective_date desc"
+                      decoration-warning="state == 'change'"
+                      decoration-success="state == 'active'"
                       decoration-danger="state == 'cancelled'">
                     <!-- Inscription state -->
                     <field name="state" width="6%" optional="show" readonly="1"/>
@@ -51,7 +51,7 @@ Main functionalities:
                            width="14%" optional="hide" />
                     
                     <!-- Dates and acceptances -->
-                    <field name="effective_date" width="6%" optional="hide"/>
+                    <field name="effective_date" string="Registration date" width="6%" optional="hide"/>
                     <field name="member" readonly="1" width="6%" optional="hide"/>
                     <field name="accept" string="Accept terms" readonly="1" width="6%" optional="hide"/>
                     
@@ -63,6 +63,100 @@ Main functionalities:
                     <field name="participation_real_quantity" 
                            sum="True" width="6%" optional="show" readonly="1" />
                 </tree>
+            </field>
+        </record>
+
+        <record id="inscription_view_form" model="ir.ui.view">
+            <field name="name">energy_selfconsumption.inscription_selfconsumption.form</field>
+            <field name="model">energy_selfconsumption.inscription_selfconsumption</field>
+            <field name="arch" type="xml">
+                <form string="Inscription" create="false">
+                    <field name="company_id" invisible="1" />
+                    <field name="mandate_filtered_ids" invisible="1" />
+                    <header>
+                        <button
+                            name="change_state_inscription"
+                            type="object"
+                            string="Change agreed contribution"
+                            class="btn-secondary"
+                        />
+                        <button
+                            name="action_change_iban"
+                            type="object"
+                            string="Change IBAN"
+                            class="btn-secondary"
+                        />
+                        <button
+                            name="action_change_supply_point_partners"
+                            type="object"
+                            string="Change the supply point cooperator and/or owner"
+                            class="btn-secondary"
+                        />
+                        <field
+                            name="state"
+                            widget="statusbar"
+                            readonly="1"
+                            statusbar_visible="inactive,active,change,cancelled"
+                        />
+                    </header>
+                    <sheet>
+                        <div class="oe_title">
+                            <h1>
+                                <field name="name" readonly="1" />
+                            </h1>
+                        </div>
+                        <group>
+                            <group>
+                                <field name="partner_id" readonly="1" options="{'no_create': True}" />
+                                <field name="owner_id" />
+                                <field name="supply_point_id" readonly="1" options="{'no_create': True}" />
+                                <field name="code" />
+                            </group>
+                            <group>
+                                <field name="selfconsumption_project_id" readonly="1" />
+                                <field
+                                    name="effective_date"
+                                    string="Registration date"
+                                    help="Date on which the inscription is considered formally registered in the project."
+                                />
+                                <field name="create_date" string="Reception date" />
+                                <field name="acc_number" string="IBAN" />
+                                <field
+                                    name="mandate_id"
+                                    readonly="1"
+                                    domain="[('id', 'in', mandate_filtered_ids)]"
+                                    context="{'default_partner_id': partner_id}"
+                                />
+                            </group>
+                        </group>
+                        <group string="Participation">
+                            <field name="participation_id" invisible="1" />
+                            <field name="participation_quantity" />
+                            <field
+                                name="participation_assigned_quantity"
+                                attrs="{'readonly': [('state', '=', 'active')]}"
+                            />
+                            <field name="participation_real_quantity" readonly="1" />
+                        </group>
+                        <group string="Distribution Tables">
+                            <field
+                                name="distribution_table_ids"
+                                widget="many2many_tags"
+                                readonly="1"
+                            />
+                        </group>
+                        <group string="Additional information">
+                            <field name="annual_electricity_use" />
+                            <field name="used_in_selfconsumption" />
+                            <field name="vulnerability_situation" />
+                        </group>
+                    </sheet>
+                    <div class="oe_chatter">
+                        <field name="message_follower_ids" widget="mail_followers" />
+                        <field name="activity_ids" widget="mail_activity" />
+                        <field name="message_ids" widget="mail_thread" />
+                    </div>
+                </form>
             </field>
         </record>
 
@@ -108,7 +202,7 @@ Main functionalities:
             <field name="model_id" ref="model_energy_selfconsumption_inscription_selfconsumption" />
             <field name="binding_model_id" ref="model_energy_selfconsumption_inscription_selfconsumption" />
             <field name="binding_type">action</field>
-            <field name="binding_view_types">list,form</field>
+            <field name="binding_view_types">list</field>
             <field name="state">code</field>
             <field name="code">
                 action = record.create_participant_table()
@@ -117,14 +211,14 @@ Main functionalities:
 
         <!-- Server Action: Change Inscription State -->
         <record model="ir.actions.server" id="inscription_to_change_state_action">
-            <field name="name">Change state inscription</field>
+            <field name="name">Change agreed contribution</field>
             <field name="model_id" ref="model_energy_selfconsumption_inscription_selfconsumption" />
             <field name="binding_model_id" ref="model_energy_selfconsumption_inscription_selfconsumption" />
             <field name="binding_type">action</field>
             <field name="binding_view_types">list,form</field>
             <field name="state">code</field>
             <field name="code">
-                action = record.change_state_inscription()
+                action = records.change_state_inscription()
             </field>
         </record>
         

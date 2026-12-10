@@ -183,6 +183,19 @@ team or refer to the project documentation.
 
 ## Changelog
 
+### 2026-12-10 (v16.0.0.8.2)
+
+- Stop creating supply points by hand and improve the supply point list
+- Change a supply point cooperator or owner from a wizard, and lock the supply point
+- Show the distribution table, coefficients, and inscriptions on the supply point
+- Open each inscription in a form with chatter and reshape that form
+- Keep a single inscription per project and CUPS, and reuse a cancelled one
+- Log supply point creation, later changes, and complementary data
+- Edit complementary data on the inscription and show vulnerability
+- Clarify distribution table changes and imports
+- Post public form chatter as the administrator
+- Translate the new supply point and inscription labels
+
 ### 2026-11-25 (v16.0.0.8.1)
 
 - Ship the full inscription import workbook

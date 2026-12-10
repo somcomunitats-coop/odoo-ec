@@ -4,6 +4,7 @@ import re
 from odoo import _, http
 from odoo.http import request
 
+from odoo.addons.energy_communities.config import STATE_CANCELLED
 from odoo.addons.energy_communities.controllers.website_form_controllers import (
     WebsiteFormController,
 )
@@ -286,32 +287,33 @@ class WebsiteInscriptionsFormController(WebsiteFormController):
         """
         try:
             project = self._get_project_from_values(values)
+            service = self._inscription_service().sudo()
             partner = self._get_partner_from_values(values, project)
+            cups = values.get("supplypoint_cups")
+            existing = service._project_cups_inscriptions(project, cups).filtered(
+                lambda inscription: inscription.state != STATE_CANCELLED
+            )
+            if not existing:
+                return None
 
-            if partner:
-                inscription = (
-                    request.env["energy_selfconsumption.inscription_selfconsumption"]
-                    .sudo()
-                    .search(
-                        [
-                            ("project_id", "=", int(values["model_id"])),
-                            ("partner_id", "=", partner.id),
-                            ("code", "=", values["supplypoint_cups"]),
-                        ]
-                    )
-                )
+            if partner and existing.filtered(
+                lambda inscription: inscription.partner_id == partner
+            ):
+                return {
+                    "error_msgs": [
+                        _(
+                            "Partner with VAT {vat} is already registered in project {code}"
+                        ).format(vat=partner.vat, code=project.code)
+                    ],
+                    "global_error": True,
+                }
 
-                if inscription:
-                    return {
-                        "error_msgs": [
-                            _(
-                                "You are already enrolled in this self-consumption project."
-                            )
-                        ],
-                        "global_error": True,
-                    }
-
-            return None
+            return {
+                "error_msgs": [
+                    service._different_cooperator_message(project, partner, cups)
+                ],
+                "global_error": True,
+            }
 
         except Exception as e:
             logger.error(f"Error checking existing inscription: {e}")
@@ -965,6 +967,7 @@ class WebsiteInscriptionsFormController(WebsiteFormController):
             error, message = (
                 request.env["energy_selfconsumption.create_inscription_selfconsumption"]
                 .sudo()
+                .with_context(inscription_public_form=True)
                 .create_inscription(values, model)
             )
 

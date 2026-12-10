@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<odoo>
+    <record
+        id="energy_communities_cooperator.action_cooperative_membership_cooperator"
+        model="ir.actions.act_window"
+    >
+        <field
+            name="domain"
+        >[('member', '=', True), ('has_cooperator_supply_point', '=', True)]</field>
+    </record>
+</odoo>

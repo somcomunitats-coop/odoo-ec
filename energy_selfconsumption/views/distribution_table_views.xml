@@ -76,6 +76,25 @@ Main functionalities:
                     </header>
                     
                     <sheet>
+                        <div class="oe_button_box" name="button_box">
+                            <button class="oe_stat_button"
+                                    type="object"
+                                    name="action_open_members"
+                                    icon="fa-book">
+                                <field string="Cooperators"
+                                       name="member_count"
+                                       widget="statinfo" />
+                            </button>
+                            <button class="oe_stat_button"
+                                    type="object"
+                                    name="action_open_owners"
+                                    icon="fa-book">
+                                <field string="Owners"
+                                       name="owner_count"
+                                       widget="statinfo" />
+                            </button>
+                        </div>
+
                         <!-- Archived indicator -->
                         <widget name="web_ribbon"
                                 text="Archived"
@@ -125,10 +144,12 @@ Main functionalities:
                                     <!-- Supply point selection -->
                                     <field name="supply_point_id"
                                            options="{'no_create': True, 'search_more': True}"
-                                           domain="[('id', 'in', supply_point_filtered_ids)]" />
+                                           domain="[('id', 'in', supply_point_filtered_ids)]"
+                                           readonly="1" />
                                     
                                     <!-- Supply point details -->
                                     <field name="owner_id" />
+                                    <field name="partner_id" string="Member" readonly="1" />
                                     <field name="code" />
                                     
                                     <!-- Energy distribution data -->

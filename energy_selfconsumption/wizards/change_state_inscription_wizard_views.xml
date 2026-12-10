@@ -28,21 +28,19 @@ Main functionalities:
                         <field name="change_state_inscription_lines_wizard_ids" nolabel="1">
                             <tree editable="bottom" create="0" delete="1" edit="1">
                                 <field name="change_state_inscription_wizard_id" invisible="1" />
-                                <!-- Inscription identification (readonly) -->
                                 <field name="inscription_id" readonly="1" force_save="1"/>
+                                <field name="cups" readonly="1"/>
                                 <field name="state" readonly="1" force_save="1"/>
-                                
-                                <!-- Editable state and quantity fields -->
-                                <field name="participation_real_quantity" />
+                                <field name="participation_real_quantity" string="Agreed participation" />
                             </tree>
                         </field>
+                        <div class="alert alert-info" role="alert">
+                            If the inscription is Active, changing its agreed participation moves its state from Active to Change.
+                        </div>
                     </sheet>
-                    
-                    <!-- Footer with State Change Action -->
                     <footer>
-                        <button type="object" name="change_state_inscription">
-                            Change state inscription
-                        </button>
+                        <button type="object" name="change_state_inscription" string="Accept" class="oe_highlight" />
+                        <button special="cancel" string="Cancel" />
                     </footer>
                 </form>
             </field>
@@ -50,7 +48,7 @@ Main functionalities:
 
         <!-- Action Window: Change State Inscription Wizard -->
         <record id="change_state_inscription_wizard_action" model="ir.actions.act_window">
-            <field name="name">Change state inscription</field>
+            <field name="name">Change agreed contribution</field>
             <field name="res_model">energy_selfconsumption.change_state_inscription.wizard</field>
             <field name="view_mode">form</field>
             <field name="target">new</field>

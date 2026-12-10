@@ -203,7 +203,8 @@ class ChangeDistributionTableImportWizard(models.TransientModel):
             [
                 ("selfconsumption_project_id", "=", project_id),
                 ("state", "=", state),
-            ]
+            ],
+            order="effective_date asc, id asc",
         )
 
     def _get_inscriptions_by_states(self, project_id, states):
@@ -221,7 +222,8 @@ class ChangeDistributionTableImportWizard(models.TransientModel):
             [
                 ("selfconsumption_project_id", "=", project_id),
                 ("state", "in", states),
-            ]
+            ],
+            order="effective_date asc, id asc",
         )
 
     def _create_line_values(self, inscription, participation_quantity):
@@ -275,26 +277,36 @@ class ChangeDistributionTableImportWizard(models.TransientModel):
         all_lines = self.change_distribution_table_import_line_wizard_ids
 
         if self.state == WIZARD_STATE_OLD:
-            return all_lines.filtered(
+            lines = all_lines.filtered(
                 lambda line: line.state == INSCRIPTION_STATE_ACTIVE
             )
         elif self.state == WIZARD_STATE_DELETE:
-            return all_lines.filtered(
+            lines = all_lines.filtered(
                 lambda line: line.state == INSCRIPTION_STATE_CHANGE
                 and line.participation_real_quantity == 0
             )
         elif self.state == WIZARD_STATE_CHANGE:
-            return all_lines.filtered(
+            lines = all_lines.filtered(
                 lambda line: line.state == INSCRIPTION_STATE_CHANGE
                 and line.participation_real_quantity > 0
             )
         elif self.state == WIZARD_STATE_NEW:
-            return all_lines.filtered(
+            lines = all_lines.filtered(
                 lambda line: line.state
                 in [INSCRIPTION_STATE_INACTIVE, INSCRIPTION_STATE_CANCELLED]
             )
         else:
-            return all_lines
+            lines = all_lines
+        return self._sorted_wizard_lines(lines)
+
+    def _sorted_wizard_lines(self, lines):
+        """Sort wizard lines by registration date, oldest first."""
+        if not lines:
+            return lines
+        fallback_date = fields.Date.to_date("9999-12-31")
+        return lines.sorted(
+            key=lambda line: (line.registration_date or fallback_date, line.id)
+        )
 
     # Navigation methods
     def next_step(self):
@@ -454,6 +466,7 @@ class ChangeDistributionTableImportLineWizard(models.TransientModel):
 
     _name = "change.distribution.table.import.line.wizard"
     _description = "Change Distribution Table Import Line Wizard"
+    _order = "registration_date asc, id asc"
 
     # Parent wizard relationship
     change_distribution_table_import_wizard_id = fields.Many2one(
@@ -470,6 +483,15 @@ class ChangeDistributionTableImportLineWizard(models.TransientModel):
         string="Inscription",
         required=True,
         help="Inscription record being modified",
+    )
+    registration_date = fields.Date(
+        related="inscription_id.effective_date",
+        string="Registration date",
+        store=True,
+    )
+    cups = fields.Char(
+        related="inscription_id.code",
+        string="CUPS",
     )
 
     state = fields.Selection(

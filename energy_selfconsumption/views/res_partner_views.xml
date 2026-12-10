@@ -44,7 +44,7 @@ Main functionalities:
             <field name="name">Cooperators</field>
             <field name="res_model">res.partner</field>
             <field name="view_mode">kanban,tree,form</field>
-            <field name="domain">[('member', '=', True)]</field>
+            <field name="domain">[('supply_ids', '!=', False)]</field>
             <field name="context">{'create': False}</field>
             <field name="help" type="html">
                 <p class="oe_view_nocontent_create">
@@ -76,6 +76,17 @@ Main functionalities:
                                widget="statinfo" />
                     </button>
                 </div>
+            </field>
+        </record>
+
+        <record id="view_partner_vulnerability_personal_information" model="ir.ui.view">
+            <field name="name">res.partner.form.vulnerability</field>
+            <field name="model">res.partner</field>
+            <field name="inherit_id" ref="partner_contact_personal_information_page.personal_information" />
+            <field name="arch" type="xml">
+                <group name="personal_information_group" position="inside">
+                    <field name="vulnerability_situation" readonly="1" />
+                </group>
             </field>
         </record>
 
