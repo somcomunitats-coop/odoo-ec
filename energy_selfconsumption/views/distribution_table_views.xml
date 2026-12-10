@@ -144,10 +144,12 @@ Main functionalities:
                                     <!-- Supply point selection -->
                                     <field name="supply_point_id"
                                            options="{'no_create': True, 'search_more': True}"
-                                           domain="[('id', 'in', supply_point_filtered_ids)]" />
+                                           domain="[('id', 'in', supply_point_filtered_ids)]"
+                                           readonly="1" />
                                     
                                     <!-- Supply point details -->
                                     <field name="owner_id" />
+                                    <field name="partner_id" string="Member" readonly="1" />
                                     <field name="code" />
                                     
                                     <!-- Energy distribution data -->

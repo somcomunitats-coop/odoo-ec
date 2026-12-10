@@ -1,6 +1,8 @@
+import json
 from unittest import SkipTest
 
 import pandas as pd
+from lxml import etree
 
 from odoo.tests import tagged
 from odoo.tests.common import TransactionCase
@@ -169,6 +171,34 @@ class TestDistributionTableImport(TransactionCase):
         dates = [line.registration_date for line in lines]
         self.assertEqual(dates, sorted(dates))
         self.assertEqual(lines[0].cups, lines[0].inscription_id.code)
+
+    def test_distribution_lines_lock_the_supply_point_and_show_the_member(self):
+        arch = etree.fromstring(
+            self.env["energy_selfconsumption.distribution_table"].get_view(
+                view_type="form"
+            )["arch"]
+        )
+        columns = arch.xpath(
+            "//field[@name='supply_point_assignation_ids']//tree/field"
+        )
+        names = [column.get("name") for column in columns]
+        self.assertTrue(
+            self._column_is_readonly(columns[names.index("supply_point_id")])
+        )
+        self.assertEqual(names[names.index("owner_id") + 1], "partner_id")
+        member = columns[names.index("partner_id")]
+        self.assertTrue(self._column_is_readonly(member))
+        self.assertEqual(member.get("string"), "Member")
+        assignation = self.env["energy_selfconsumption.supply_point_assignation"]
+        self.assertEqual(
+            assignation._fields["partner_id"].related, "supply_point_id.partner_id"
+        )
+
+    def _column_is_readonly(self, column):
+        if column.get("readonly") in ("1", "True"):
+            return True
+        modifiers = json.loads(column.get("modifiers") or "{}")
+        return bool(modifiers.get("readonly"))
 
     def _frame(self, rows):
         return pd.DataFrame(
