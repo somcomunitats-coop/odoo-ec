@@ -138,7 +138,10 @@ managing collective self-consumption projects under Spanish energy regulations.
             "energy_selfconsumption/static/src/js/list_renderer.js",
             "energy_selfconsumption/static/src/views/progress_bar_template.xml",
             "energy_selfconsumption/static/src/js/progress_bar.js",
-        ]
+        ],
+        "web.assets_backend": [
+            "energy_selfconsumption/static/src/scss/distribution_table.scss",
+        ],
     },
     # Development and quality information
     "development_status": "Production/Stable",

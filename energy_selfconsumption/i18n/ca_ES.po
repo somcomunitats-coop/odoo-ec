@@ -7112,3 +7112,29 @@ msgstr "Últim canvi de titular"
 msgid "Date and time of the latest owner change on this supply point."
 msgstr "Data i hora de l'últim canvi de titular d'aquest punt de subministrament."
 
+#. module: energy_selfconsumption
+#: model:ir.model.fields,field_description:energy_selfconsumption.field_energy_selfconsumption_supply_point_assignation__owner_change_date
+msgid "Owner change"
+msgstr "Canvi titular"
+
+#. module: energy_selfconsumption
+#: model:ir.model.fields,help:energy_selfconsumption.field_energy_selfconsumption_supply_point_assignation__owner_change_date
+msgid "Date of the latest owner change when it falls within this distribution table."
+msgstr "Data de l'últim canvi de titular quan cau dins d'aquesta taula de repartiment."
+
+#. module: energy_selfconsumption
+#: model:ir.model.fields,field_description:energy_selfconsumption.field_energy_selfconsumption_distribution_table__owner_change_warning
+msgid "Owner change notice"
+msgstr "Avís de canvi de titular"
+
+#. module: energy_selfconsumption
+#: model:ir.model.fields,help:energy_selfconsumption.field_energy_selfconsumption_distribution_table__owner_change_warning
+msgid "Notice shown when a supply point on this table has an owner change inside the table period."
+msgstr "Avís que es mostra quan un punt de subministrament d'aquesta taula té un canvi de titular dins del període de la taula."
+
+#. module: energy_selfconsumption
+#. odoo-python
+#: code:addons/energy_selfconsumption/models/distribution_table.py:0
+#, python-format
+msgid "WARNING: After this table was created, an owner change was recorded on one of the supply points involved."
+msgstr "ATENCIÓ: Amb posterioritat a la creació d’aquesta taula, s’ha registrat algun canvi de titular en algun dels punts de subministrament implicats."

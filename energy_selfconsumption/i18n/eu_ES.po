@@ -7103,3 +7103,29 @@ msgstr "Azken titular aldaketa"
 msgid "Date and time of the latest owner change on this supply point."
 msgstr "Hornidura-puntu honetako azken titular-aldaketaren data eta ordua."
 
+#. module: energy_selfconsumption
+#: model:ir.model.fields,field_description:energy_selfconsumption.field_energy_selfconsumption_supply_point_assignation__owner_change_date
+msgid "Owner change"
+msgstr "Titular aldaketa"
+
+#. module: energy_selfconsumption
+#: model:ir.model.fields,help:energy_selfconsumption.field_energy_selfconsumption_supply_point_assignation__owner_change_date
+msgid "Date of the latest owner change when it falls within this distribution table."
+msgstr "Taula honen barruan gertatzen den azken titular-aldaketaren data."
+
+#. module: energy_selfconsumption
+#: model:ir.model.fields,field_description:energy_selfconsumption.field_energy_selfconsumption_distribution_table__owner_change_warning
+msgid "Owner change notice"
+msgstr "Titular-aldaketaren oharra"
+
+#. module: energy_selfconsumption
+#: model:ir.model.fields,help:energy_selfconsumption.field_energy_selfconsumption_distribution_table__owner_change_warning
+msgid "Notice shown when a supply point on this table has an owner change inside the table period."
+msgstr "Taula honetako hornidura-puntu batean titularra aldatu denean erakusten den oharra."
+
+#. module: energy_selfconsumption
+#. odoo-python
+#: code:addons/energy_selfconsumption/models/distribution_table.py:0
+#, python-format
+msgid "WARNING: After this table was created, an owner change was recorded on one of the supply points involved."
+msgstr "KONTUZ: Taula hau sortu ondoren, eraginpeko hornidura-punturen batean titularra aldatu da."

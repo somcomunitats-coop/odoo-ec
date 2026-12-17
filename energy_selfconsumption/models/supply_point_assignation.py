@@ -83,6 +83,14 @@ class SupplyPointAssignation(models.Model):
     code = fields.Char(
         related="supply_point_id.code", help="CUPS code of the supply point"
     )
+    owner_change_date = fields.Date(
+        string="Owner change",
+        compute="_compute_owner_change_date",
+        help=(
+            "Date of the latest owner change when it falls within this "
+            "distribution table."
+        ),
+    )
 
     # Validation and filtering fields
     table_coefficient_is_valid = fields.Boolean(
@@ -198,6 +206,42 @@ class SupplyPointAssignation(models.Model):
                 )
             else:
                 record.energy_shares = 0.0
+
+    @api.depends(
+        "supply_point_id.last_owner_id_change",
+        "distribution_table_id.date_start",
+        "distribution_table_id.date_end",
+        "distribution_table_id.create_date",
+    )
+    def _compute_owner_change_date(self):
+        """Show the owner-change date when it falls inside the table window.
+
+        The window opens on the table start date, or on the table creation
+        datetime when the start date is empty. It closes before the end date
+        when that date is set.
+        """
+        for assignation in self:
+            assignation.owner_change_date = assignation._owner_change_date_in_window()
+
+    def _owner_change_date_in_window(self):
+        self.ensure_one()
+        change_dt = self.supply_point_id.last_owner_id_change
+        table = self.distribution_table_id
+        if not change_dt or not table:
+            return False
+        change_dt = fields.Datetime.to_datetime(change_dt).replace(microsecond=0)
+        change_date = fields.Datetime.context_timestamp(self, change_dt).date()
+        if table.date_start:
+            if change_date < table.date_start:
+                return False
+        else:
+            created = fields.Datetime.to_datetime(table.create_date)
+            created = created and created.replace(microsecond=0)
+            if not created or change_dt < created:
+                return False
+        if table.date_end and change_date >= table.date_end:
+            return False
+        return change_date
 
     # Display methods
     def name_get(self):
