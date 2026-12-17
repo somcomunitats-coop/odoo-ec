@@ -74,6 +74,11 @@ class SupplyPoint(models.Model):
         tracking=True,
         help="Partner with the legal obligation of the supply point",
     )
+    last_owner_id_change = fields.Datetime(
+        string="Last owner change",
+        copy=False,
+        help="Date and time of the latest owner change on this supply point.",
+    )
     partner_id = fields.Many2one(
         "res.partner",
         string="Cooperator",

@@ -7160,3 +7160,13 @@ msgstr "Aviso de facturación libre"
 msgid "The energy community will invoice the maintenance fees for this project without using the recurring invoicing resources that are predefined and integrated in this self-consumption management module. For example: by manually creating and/or mass-importing, from the Invoicing/Accounting module, the invoices that the community wants to register, send and collect periodically from the people and entities linked to this project."
 msgstr "La Comunidad Energética procederá a facturar las cuotas de mantenimiento de este proyecto, sin usar los recursos de facturación recurrente que están predefinidos/integrados en este módulo de Gestión del Autoconsumo. Por ejemplo: creando manualmente y/o importando masivamente desde el módulo de Facturación/Contabilidad, las facturas que la comunidad quiera registrar, enviar y cobrar periódicamente a las personas/entidades vinculadas con este proyecto."
 
+#. module: energy_selfconsumption
+#: model:ir.model.fields,field_description:energy_selfconsumption.field_energy_selfconsumption_supply_point__last_owner_id_change
+msgid "Last owner change"
+msgstr "Último cambio de titular"
+
+#. module: energy_selfconsumption
+#: model:ir.model.fields,help:energy_selfconsumption.field_energy_selfconsumption_supply_point__last_owner_id_change
+msgid "Date and time of the latest owner change on this supply point."
+msgstr "Fecha y hora del último cambio de titular de este punto de suministro."
+
