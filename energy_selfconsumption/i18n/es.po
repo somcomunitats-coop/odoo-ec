@@ -7032,16 +7032,6 @@ msgid "Accept"
 msgstr "Aceptar"
 
 #. module: energy_selfconsumption
-#: model:ir.model.fields,field_description:energy_selfconsumption.field_cooperative_membership__has_cooperator_supply_point
-msgid "Cooperator of a supply point"
-msgstr "Socia de un punto de suministro"
-
-#. module: energy_selfconsumption
-#: model:ir.model.fields,help:energy_selfconsumption.field_cooperative_membership__has_cooperator_supply_point
-msgid "True when this member is the cooperator of at least one supply point"
-msgstr "Indica si esta persona es la socia de al menos un punto de suministro."
-
-#. module: energy_selfconsumption
 #: model_terms:ir.ui.view,arch_db:energy_selfconsumption.inscription_view_form
 msgid "Date on which the inscription is considered formally registered in the project."
 msgstr "Fecha en que se considera que se ha registrado formalmente la inscripción en el proyecto."
@@ -7169,3 +7159,4 @@ msgstr "Aviso de facturación libre"
 #, python-format
 msgid "The energy community will invoice the maintenance fees for this project without using the recurring invoicing resources that are predefined and integrated in this self-consumption management module. For example: by manually creating and/or mass-importing, from the Invoicing/Accounting module, the invoices that the community wants to register, send and collect periodically from the people and entities linked to this project."
 msgstr "La Comunidad Energética procederá a facturar las cuotas de mantenimiento de este proyecto, sin usar los recursos de facturación recurrente que están predefinidos/integrados en este módulo de Gestión del Autoconsumo. Por ejemplo: creando manualmente y/o importando masivamente desde el módulo de Facturación/Contabilidad, las facturas que la comunidad quiera registrar, enviar y cobrar periódicamente a las personas/entidades vinculadas con este proyecto."
+

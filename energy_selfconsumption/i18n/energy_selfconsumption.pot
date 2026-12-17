@@ -6813,16 +6813,6 @@ msgid "Accept"
 msgstr ""
 
 #. module: energy_selfconsumption
-#: model:ir.model.fields,field_description:energy_selfconsumption.field_cooperative_membership__has_cooperator_supply_point
-msgid "Cooperator of a supply point"
-msgstr ""
-
-#. module: energy_selfconsumption
-#: model:ir.model.fields,help:energy_selfconsumption.field_cooperative_membership__has_cooperator_supply_point
-msgid "True when this member is the cooperator of at least one supply point"
-msgstr ""
-
-#. module: energy_selfconsumption
 #: model_terms:ir.ui.view,arch_db:energy_selfconsumption.inscription_view_form
 msgid "Date on which the inscription is considered formally registered in the project."
 msgstr ""
@@ -6950,3 +6940,4 @@ msgstr ""
 #, python-format
 msgid "The energy community will invoice the maintenance fees for this project without using the recurring invoicing resources that are predefined and integrated in this self-consumption management module. For example: by manually creating and/or mass-importing, from the Invoicing/Accounting module, the invoices that the community wants to register, send and collect periodically from the people and entities linked to this project."
 msgstr ""
+
