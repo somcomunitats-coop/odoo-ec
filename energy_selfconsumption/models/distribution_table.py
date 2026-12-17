@@ -88,6 +88,14 @@ class DistributionTable(models.Model):
         compute="_compute_partner_counts",
         help="Number of distinct owners on this distribution table",
     )
+    owner_change_warning = fields.Text(
+        string="Owner change notice",
+        compute="_compute_owner_change_warning",
+        help=(
+            "Notice shown when a supply point on this table has an owner "
+            "change inside the table period."
+        ),
+    )
 
     # Date tracking
     date_start = fields.Date(
@@ -169,6 +177,29 @@ class DistributionTable(models.Model):
             supply_points = record.supply_point_assignation_ids.supply_point_id
             record.member_count = len(supply_points.partner_id)
             record.owner_count = len(supply_points.owner_id)
+
+    @api.depends(
+        "date_start",
+        "date_end",
+        "create_date",
+        "supply_point_assignation_ids.owner_change_date",
+        "supply_point_assignation_ids.supply_point_id.last_owner_id_change",
+    )
+    def _compute_owner_change_warning(self):
+        """Warn when any supply point changed owner inside this table."""
+        warning = _(
+            "WARNING: After this table was created, an owner change was "
+            "recorded on one of the supply points involved."
+        )
+        for table in self:
+            table.owner_change_warning = (
+                warning
+                if any(
+                    line.owner_change_date
+                    for line in table.supply_point_assignation_ids
+                )
+                else False
+            )
 
     def action_open_members(self):
         """Open the distinct cooperators of the supply points on this table."""

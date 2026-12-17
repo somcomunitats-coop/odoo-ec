@@ -6974,16 +6974,6 @@ msgid "Accept"
 msgstr "Acceptar"
 
 #. module: energy_selfconsumption
-#: model:ir.model.fields,field_description:energy_selfconsumption.field_cooperative_membership__has_cooperator_supply_point
-msgid "Cooperator of a supply point"
-msgstr "Sòcia d'un punt de subministrament"
-
-#. module: energy_selfconsumption
-#: model:ir.model.fields,help:energy_selfconsumption.field_cooperative_membership__has_cooperator_supply_point
-msgid "True when this member is the cooperator of at least one supply point"
-msgstr "Indica si aquesta persona és la sòcia d'almenys un punt de subministrament."
-
-#. module: energy_selfconsumption
 #: model_terms:ir.ui.view,arch_db:energy_selfconsumption.inscription_view_form
 msgid "Date on which the inscription is considered formally registered in the project."
 msgstr "Data en què es considera que s'ha registrat formalment la inscripció al projecte."
@@ -7111,3 +7101,40 @@ msgstr "Avís de facturació lliure"
 #, python-format
 msgid "The energy community will invoice the maintenance fees for this project without using the recurring invoicing resources that are predefined and integrated in this self-consumption management module. For example: by manually creating and/or mass-importing, from the Invoicing/Accounting module, the invoices that the community wants to register, send and collect periodically from the people and entities linked to this project."
 msgstr "La Comunitat Energètica procedirà a facturar les quotes de manteniment d'aquest projecte, sense fer servir els recursos de facturació recurrent que estan predefinits/integrats en aquest mòdul de Gestió de l'Autoconsum. Per exemple: creant manualment i/o important massivament des del mòdul de Facturació/Comptabilitat, les factures que la comunitat vulgui registrar, enviar i cobrar periòdicament a les persones/entitats vinculades amb aquest projecte."
+
+#. module: energy_selfconsumption
+#: model:ir.model.fields,field_description:energy_selfconsumption.field_energy_selfconsumption_supply_point__last_owner_id_change
+msgid "Last owner change"
+msgstr "Últim canvi de titular"
+
+#. module: energy_selfconsumption
+#: model:ir.model.fields,help:energy_selfconsumption.field_energy_selfconsumption_supply_point__last_owner_id_change
+msgid "Date and time of the latest owner change on this supply point."
+msgstr "Data i hora de l'últim canvi de titular d'aquest punt de subministrament."
+
+#. module: energy_selfconsumption
+#: model:ir.model.fields,field_description:energy_selfconsumption.field_energy_selfconsumption_supply_point_assignation__owner_change_date
+msgid "Owner change"
+msgstr "Canvi titular"
+
+#. module: energy_selfconsumption
+#: model:ir.model.fields,help:energy_selfconsumption.field_energy_selfconsumption_supply_point_assignation__owner_change_date
+msgid "Date of the latest owner change when it falls within this distribution table."
+msgstr "Data de l'últim canvi de titular quan cau dins d'aquesta taula de repartiment."
+
+#. module: energy_selfconsumption
+#: model:ir.model.fields,field_description:energy_selfconsumption.field_energy_selfconsumption_distribution_table__owner_change_warning
+msgid "Owner change notice"
+msgstr "Avís de canvi de titular"
+
+#. module: energy_selfconsumption
+#: model:ir.model.fields,help:energy_selfconsumption.field_energy_selfconsumption_distribution_table__owner_change_warning
+msgid "Notice shown when a supply point on this table has an owner change inside the table period."
+msgstr "Avís que es mostra quan un punt de subministrament d'aquesta taula té un canvi de titular dins del període de la taula."
+
+#. module: energy_selfconsumption
+#. odoo-python
+#: code:addons/energy_selfconsumption/models/distribution_table.py:0
+#, python-format
+msgid "WARNING: After this table was created, an owner change was recorded on one of the supply points involved."
+msgstr "ATENCIÓ: Amb posterioritat a la creació d’aquesta taula, s’ha registrat algun canvi de titular en algun dels punts de subministrament implicats."

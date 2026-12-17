@@ -126,6 +126,10 @@ Main functionalities:
                                        attrs="{'readonly': [('state', 'not in', ['draft'])]}" />
                             </group>
                         </group>
+                        <div class="alert alert-warning" role="alert"
+                             attrs="{'invisible': [('owner_change_warning', '=', False)]}">
+                            <field name="owner_change_warning" nolabel="1" readonly="1" />
+                        </div>
                         
                         <!-- Supply point assignations section -->
                         <group>
@@ -136,7 +140,7 @@ Main functionalities:
                                    attrs="{'readonly': [('state', 'not in', ['draft'])]}"
                                    nolabel="1"
                                    colspan="2">
-                                <tree editable="bottom">
+                                <tree editable="bottom" decoration-owner-change="owner_change_date">
                                     <!-- Hidden control fields -->
                                     <field name="supply_point_filtered_ids" invisible="True" />
                                     <field name="table_coefficient_is_valid" invisible="True" />
@@ -149,6 +153,7 @@ Main functionalities:
                                     
                                     <!-- Supply point details -->
                                     <field name="owner_id" />
+                                    <field name="owner_change_date" />
                                     <field name="partner_id" string="Member" readonly="1" />
                                     <field name="code" />
                                     

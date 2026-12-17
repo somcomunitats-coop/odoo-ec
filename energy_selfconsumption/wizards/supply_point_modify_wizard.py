@@ -91,6 +91,7 @@ class SupplyPointModifyWizard(models.TransientModel):
             values["partner_id"] = self.partner_id.id
         if self.owner_id != self.original_owner_id:
             values["owner_id"] = self.owner_id.id
+            values["last_owner_id_change"] = fields.Datetime.now()
         if values:
             supply_point.write(values)
         if "partner_id" in values:
